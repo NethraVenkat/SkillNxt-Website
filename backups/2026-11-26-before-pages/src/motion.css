@@ -1,0 +1,42 @@
+/* Motion: soft fades only, no sliding or floating. Removing this file (and useReveal.js)
+   leaves the design exactly as it is. Skipped for visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: the copy fades in; the headline's second line types itself (interactive.css) */
+  .future-hero .future-pill, .future-hero .hl-line, .future-hero-copy > p, .future-actions, .future-hero-facts, .future-hero-art { opacity: 0; animation: fx-fade .8s ease forwards; }
+  .future-hero .hl-line { display: inline-block; animation-delay: .1s; }
+  .future-hero-art { animation-duration: 1.2s; animation-delay: .2s; }
+  .future-hero-copy > p { animation-delay: .5s; }
+  .future-actions { animation-delay: .7s; }
+  .future-hero-facts { animation-delay: .9s; }
+
+  /* Sections fade in as they scroll into view */
+  .reveal { transition: opacity .8s ease; }
+  .reveal-ready .reveal:not(.is-in) { opacity: 0; }
+  .future-feature-row > section.reveal:nth-child(2) { transition-delay: .12s; }
+  .reveal-group > * { transition: opacity .7s ease; }
+  .reveal-ready .reveal-group:not(.is-in) > * { opacity: 0; }
+  .reveal-group > :nth-child(2) { transition-delay: .08s; }
+  .reveal-group > :nth-child(3) { transition-delay: .16s; }
+  .reveal-group > :nth-child(4) { transition-delay: .24s; }
+  .reveal-group > :nth-child(5) { transition-delay: .32s; }
+  .reveal-group > :nth-child(6) { transition-delay: .4s; }
+
+  /* Approach icons fade in one after another */
+  .future-approach.reveal li span { transition: opacity .5s ease; }
+  .reveal-ready .future-approach.reveal:not(.is-in) li span { opacity: 0; }
+  .future-approach.reveal li:nth-child(1) span { transition-delay: .35s; }
+  .future-approach.reveal li:nth-child(2) span { transition-delay: .5s; }
+  .future-approach.reveal li:nth-child(3) span { transition-delay: .65s; }
+  .future-approach.reveal li:nth-child(4) span { transition-delay: .8s; }
+
+  /* Partnership steps light up one by one */
+  .partner-steps li { transition: opacity .6s ease; }
+  .partner-steps.is-waiting li { opacity: .25; }
+  .partner-steps li:nth-child(2) { transition-delay: .25s; }
+  .partner-steps li:nth-child(3) { transition-delay: .5s; }
+  .partner-steps li:nth-child(4) { transition-delay: .75s; }
+
+  /* New content fades in when a step, question or answer changes */
+  .stepper-panel, .parent-q-card, details[open] > p { animation: fx-fade .4s ease; }
+}
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
