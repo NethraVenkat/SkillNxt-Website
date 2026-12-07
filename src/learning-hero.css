@@ -1,0 +1,42 @@
+/* Possibility Gallery: a single, full-width composition unique to Learning Areas. */
+.nx-learning .nx-possibility-hero{min-height:calc(100svh - var(--learning-header-height,80px));display:flex;flex-direction:column;justify-content:center;gap:1.5rem;padding-block:1.5rem;isolation:isolate}
+.nx-possibility-heading{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.65fr);align-items:end;gap:3rem}
+.nx-learning .nx-possibility-heading .nx-label{margin-bottom:.9rem}
+.nx-learning .nx-possibility-heading h1{font-size:clamp(2.5rem,4.3vw,4.1rem);line-height:1.02;letter-spacing:-.055em;margin:0;font-weight:750}
+.nx-learning .nx-possibility-heading h1 em{font-weight:750}
+.nx-learning .nx-possibility-intro>p{font-size:1rem;line-height:1.65;max-width:32ch;margin-bottom:.75rem}
+.nx-possibility-intro>span{font-size:.8125rem;color:var(--future-accent);font-weight:650;line-height:1.5;display:block}
+.nx-possibility-gallery{display:flex;gap:.6rem;min-height:300px;height:clamp(300px,41svh,430px)}
+.nx-gallery-leaf{--leaf-cutout:#eee6fb;position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--future-border);border-radius:1rem;overflow:hidden;padding:1.2rem .9rem 1rem;background:linear-gradient(155deg,#f3effc,#e8def8);color:#6843a0;isolation:isolate;transition:flex .55s cubic-bezier(.2,.7,.2,1),background .3s,box-shadow .3s}
+.nx-gallery-leaf:nth-child(2n){background:linear-gradient(155deg,#e2d5f7,#ede5fa)}
+.nx-gallery-leaf:nth-child(3n){background:linear-gradient(155deg,#f5f1fe,#e1d3f5)}
+.nx-gallery-leaf::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#ffffff55,transparent 10%,transparent 90%,#8e6ab90a);z-index:-1;pointer-events:none}
+.nx-gallery-leaf:hover{box-shadow:inset 0 0 0 1px var(--future-accent)}
+.nx-gallery-leaf.is-active{--leaf-cutout:#5923ba;flex:2.6;background:linear-gradient(145deg,#37116e,#5e24bf 65%,#773ed4);color:#f6efff;border-color:transparent;box-shadow:0 12px 30px #4820781c}
+.nx-leaf-heading{font-size:.6875rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;line-height:1.5}
+.nx-leaf-sculpture{display:block;width:160%;height:clamp(145px,19svh,215px);margin:auto -30%;flex-shrink:1;filter:drop-shadow(0 10px 9px #4820780b);transition:transform .5s;overflow:visible;pointer-events:none}
+.nx-gallery-leaf.is-active .nx-leaf-sculpture{width:100%;margin-inline:0;filter:drop-shadow(0 10px 15px #1a073b25);transform:translateY(-3px)}
+.nx-leaf-copy{display:grid;gap:.45rem;margin-top:auto;min-height:88px}
+.nx-leaf-copy>strong{font-size:clamp(1rem,1.4vw,1.3rem);line-height:1.13;letter-spacing:-.035em;font-weight:750;overflow-wrap:normal}
+.nx-leaf-copy>span{font-size:.75rem;line-height:1.5;opacity:.8}
+.nx-gallery-leaf.is-active .nx-leaf-copy>strong{font-size:clamp(1.4rem,2.15vw,2rem);max-width:12ch}
+.nx-gallery-leaf.is-active .nx-leaf-copy>span{max-width:28ch;font-size:.8125rem;opacity:.9}
+.nx-leaf-selection{font-size:.6875rem;margin-top:.8rem;font-weight:750;letter-spacing:.04em;opacity:.8}
+.nx-possibility-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) auto;gap:1.5rem;align-items:center;border-top:1px solid var(--future-border);padding-top:1rem}
+.nx-possibility-detail>div:first-child{display:grid;gap:.4rem;min-width:0}
+.nx-possibility-detail>div:first-child>span{font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;font-weight:750;color:var(--future-accent)}
+.nx-possibility-detail strong{font-size:1rem;line-height:1.3;letter-spacing:-.025em}
+.nx-learning .nx-possibility-detail>p{font-size:.875rem;line-height:1.55;margin:0}
+.nx-possibility-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:flex-end}
+.nx-possibility-actions>a:not(.button){font-size:.8125rem;font-weight:650;color:var(--future-accent)}
+.nx-learning .nx-possibility-actions>.button{min-height:44px;font-size:.8125rem;padding:.7rem 1rem;white-space:nowrap}
+[data-theme="night"] .nx-gallery-leaf{background:linear-gradient(155deg,#241c40,#31234e);color:#d9c6f6;border-color:#4e3b70;--leaf-cutout:#2a1f43}
+[data-theme="night"] .nx-gallery-leaf.is-active{background:linear-gradient(145deg,#5424aa,#7135cf);color:#fff;--leaf-cutout:#6630b8}
+@media(max-width:1050px){.nx-possibility-heading{gap:1.5rem;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}.nx-possibility-gallery{gap:.4rem}.nx-gallery-leaf{padding:1rem .65rem .8rem}.nx-gallery-leaf.is-active{flex:2.25}.nx-leaf-heading{font-size:.625rem;letter-spacing:.02em}.nx-leaf-copy>strong{font-size:.9375rem}.nx-leaf-copy>span{font-size:.6875rem}.nx-leaf-copy{min-height:105px}.nx-possibility-detail{grid-template-columns:1fr auto}.nx-learning .nx-possibility-detail>p{display:none}.nx-possibility-actions{gap:.75rem}}
+@media(max-width:760px){.nx-learning .nx-possibility-hero{gap:1.25rem;padding-block:1.5rem}.nx-possibility-heading{grid-template-columns:minmax(0,1fr);gap:1rem}.nx-learning .nx-possibility-heading h1{font-size:clamp(2.4rem,7vw,3.5rem)}.nx-learning .nx-possibility-intro>p{max-width:48ch;margin-bottom:.4rem;font-size:.9375rem}.nx-possibility-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;gap:.5rem}.nx-gallery-leaf{min-height:205px;padding:.85rem .7rem}.nx-leaf-sculpture,.nx-gallery-leaf.is-active .nx-leaf-sculpture{height:95px;width:115%;margin:0 -7.5%;transform:none}.nx-leaf-heading{font-size:.625rem}.nx-leaf-copy{min-height:45px;margin-top:.5rem}.nx-leaf-copy>strong,.nx-gallery-leaf.is-active .nx-leaf-copy>strong{font-size:1rem;max-width:12ch}.nx-leaf-copy>span{display:none}.nx-leaf-selection{margin-top:.5rem}.nx-possibility-detail{grid-template-columns:minmax(0,1fr);gap:1rem}.nx-learning .nx-possibility-detail>p{display:block;font-size:.875rem}.nx-possibility-actions{justify-content:flex-start;gap:1rem}.nx-gallery-leaf.is-active{box-shadow:0 5px 15px #48207820}}
+@media(max-width:380px){.nx-possibility-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-gallery-leaf{min-height:190px}.nx-leaf-sculpture,.nx-gallery-leaf.is-active .nx-leaf-sculpture{height:90px}.nx-learning .nx-possibility-heading h1{font-size:2.2rem}.nx-leaf-heading{font-size:.6875rem}}
+@media(prefers-reduced-motion:reduce){.nx-gallery-leaf,.nx-leaf-sculpture{transition:none}}
+.nx-leaf-heading{font-size:.75rem;letter-spacing:.05em}
+.nx-leaf-selection{font-size:.75rem}
+@media(max-width:1050px){.nx-leaf-heading{font-size:.6875rem}.nx-leaf-copy>span{font-size:.75rem}}
+@media(max-width:760px){.nx-leaf-heading{font-size:.6875rem}}

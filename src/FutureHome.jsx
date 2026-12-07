@@ -5,6 +5,7 @@ import { TypeLine, FlipCard } from './Interactive';
 import './future.css';
 import './motion.css';
 import useReveal from './useReveal';
+import HomePartners from './HomePartners';
 
 const skills = [
   ['💡', 'Think Creatively', 'Curiosity first, answers second.', 'Designs a new use for everyday waste and sketches three versions before picking one.'],
@@ -36,6 +37,7 @@ export default function FutureHome({ ContactForm }) {
     groups: '.future-capabilities, .future-areas'
   });
   return <div className="future-home" ref={home}>
+    <HomePartners/>
     <section className="future-hero">
       <div className="shell future-hero-inner">
         <div className="future-hero-copy">

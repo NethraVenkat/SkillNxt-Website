@@ -79,8 +79,8 @@ export function ApproachStepper({ steps }) {
 const partnership = [
   ['Let’s talk', 'We understand your students, goals and timetable.'],
   ['We plan together', 'A program shaped around your grades and schedule.'],
-  ['Students start building', 'Sessions, projects and challenges begin.'],
-  ['Everyone sees the growth', 'Showcases, portfolios and progress reviews.']
+  ['Students start building', 'Agree on the delivery arrangements, then begin the planned learning experiences.'],
+  ['Everyone sees the growth', 'Choose appropriate ways to discuss participation, work and development.']
 ];
 export function PartnershipSteps() {
   const list = useRef(null);

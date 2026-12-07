@@ -121,11 +121,11 @@ export function ParentQuiz() {
         <div className="quiz-options">{options.map(([label, picks]) => <button type="button" key={label} tabIndex={step === k ? 0 : -1} onClick={() => answer(picks)}>{label}</button>)}</div>
       </div>)}
       <div className="quiz-panel quiz-result">
-        <img src={'/future-area-' + best + '.webp'} alt="" width="96" height="96" loading="lazy"/>
+
         <div>
           <p className="quiz-count">A great place to start</p>
           <h3>{areas[best][1]}</h3>
-          <p>“{areaCopy[best][0]}” Every child grows in all six areas; this is simply a starting point.</p>
+          <p>Your answers suggest an interest worth exploring together. This is a conversation starter, not a measure of ability.</p>
           <div className="quiz-actions">
             <Link className="button" to={'/learning-areas/' + areas[best][0]} tabIndex={step === quiz.length ? 0 : -1}>Explore this area →</Link>
             <button type="button" className="button outline" onClick={restart} tabIndex={step === quiz.length ? 0 : -1}>Start again ↻</button>
@@ -172,9 +172,9 @@ const rubric = [
   ['Set a goal', 'Identifies what to improve next.', 3]
 ];
 const portfolio = [
-  ['Project', 'Sorting station, version 2', 'Version 1 sat beside the stalls and blocked the queue. Version 2 moved to the side path, with a sign where the paths split.'],
-  ['Presentation', 'A 3-minute team pitch', 'The team explained their plan to classmates, including a ₹250 budget for materials and signs, and answered questions.'],
-  ['Reflection', 'In the students’ words', '“Our first plan looked good on paper. Testing showed people missed the turn, so we added a sign.”'],
+  ['Project', 'Water-saving planter, version 2', 'The first model released water too quickly. The revised model uses a smaller opening, with a simple record of how the soil changed during testing.'],
+  ['Presentation', 'Explaining a design decision', 'The team compares the two models, explains the test conditions and identifies the assumptions that still need checking.'],
+  ['Reflection', 'In the students’ words', '“We thought a bigger opening would work better. The test helped us notice how quickly the water was being used.”'],
   ['Teacher’s note', 'What to build on', 'Explains choices clearly and listens to feedback. Next step: ask classmates for feedback earlier in the design.']
 ];
 export function ImpactExplorer() {
@@ -190,7 +190,7 @@ export function ImpactExplorer() {
       </li>)}</ul>
     </div>
     <div className="portfolio">
-      <div className="portfolio-head"><span className="portfolio-badge">Sample</span><span>Student portfolio · Grades 6–7 · School fair project · for illustration</span></div>
+      <div className="portfolio-head"><span className="portfolio-badge">Sample</span><span>Student portfolio · Grades 6–7 · Planter investigation · for illustration</span></div>
       <div className="tabs" role="group" aria-label="Portfolio section">
         {portfolio.map(([t], k) => <button type="button" key={t} aria-pressed={i === k} onClick={() => setI(k)}>{t}</button>)}
       </div>
