@@ -1,0 +1,37 @@
+/* Review pass: readable typography, accessible controls and a consistent icon family. */
+.site-icon{display:inline-block;width:24px;height:24px;flex-shrink:0;vertical-align:middle}
+main h1,main h2,main h3{letter-spacing:normal!important;text-wrap:balance}
+main h1{font-size:clamp(2.25rem,4.6vw,4.25rem)!important;line-height:1.12!important}
+main h2{line-height:1.2!important}
+main h3{line-height:1.35!important}
+.future-hero h1.hero-long{max-width:23ch;line-height:1.12;margin-block:.85rem 1rem}
+.future-hero h1 em,.future-capabilities h2 em{background:none!important;-webkit-text-fill-color:var(--future-accent)!important;color:var(--future-accent)!important}
+.future-section-title h2,.nx-section-title h2,.brand-section-heading h2,.impact-review-section-heading h2{font-size:clamp(1.8rem,3.1vw,2.65rem)!important}
+.future-feature-row h2{font-size:clamp(1.65rem,2.6vw,2.15rem)!important}
+.future-area h3{font-size:1.1rem!important;line-height:1.4!important}
+.future-home p,.nx-page p{line-height:1.65}
+.future-hero-copy>p{font-size:1.125rem;line-height:1.75;max-width:52ch}
+.future-hero-figure{margin:0;min-width:0;align-self:center}.future-hero-figure .future-hero-art{width:100%;height:auto;object-fit:cover}.future-hero-figure figcaption{font-size:.75rem;line-height:1.5;margin:.65rem 0 0;color:var(--future-muted);text-align:right}
+.future-schools{background-image:linear-gradient(90deg,#090e36f5 0%,#090e36e8 45%,#090e36b8 100%),url('/future-schools.webp')}
+.future-schools h2,.future-schools p{color:#fff!important}.future-schools .future-pill{color:#fff;background:#151437;border-color:#b6a0ec}.future-schools .button{background:#fff;color:#381092!important;filter:none}
+.nx-school-plaque{background:#191034ed!important}.nx-school-plaque strong,.nx-school-plaque p,.nx-school-plaque span{color:#fff!important}
+.future-approach ol li>span{display:grid;place-items:center}.future-approach ol .site-icon{width:22px;height:22px}
+.beyond-chips .site-icon{width:20px;height:20px}.flip-icon .site-icon{width:24px;height:24px}
+.nx-method-note .nx-spark>.site-icon{width:44px;height:44px}.nx-grade-tabs .site-icon{width:25px;height:25px}.nx-parent-promises .site-icon{width:28px;height:28px}.opp-big .site-icon{width:64px;height:64px}.opp-icon .site-icon{width:25px;height:25px}
+.footer-skill-icon .site-icon{width:25px;height:25px;color:#e0d1ff}.footer-skill.is-on .site-icon{color:#fff}.footer-skill-row{max-width:100%}.footer-brand{min-width:0}
+.programs-menu>summary{white-space:nowrap}.programs-menu>div{min-width:245px}header.site-header .programs-menu{margin:0;grid-column:auto}
+.home-faq-list details{scroll-margin-top:110px}.home-faq-list summary{line-height:1.5}.home-faq-list details[open]{background:var(--future-soft);border-radius:.6rem;padding-inline:.7rem}.home-faq-list details p{font-size:1rem}
+.skip:focus{z-index:1000}main{min-width:0}button,a,summary{touch-action:manipulation}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--future-accent);outline-offset:4px}
+.nx-page .nx-label{font-size:.8125rem}.nx-page .nx-text-link,.nx-page .nx-backlink{font-size:.9375rem}
+.impact-review-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center;padding-block:2.5rem}.impact-review-hero>div>p:not(.nx-label){font-size:1.125rem;max-width:48ch}.impact-review-note{padding:2rem;border:1px solid var(--future-border);border-radius:1.2rem;background:var(--future-soft)}.impact-review-sample{display:inline-block;border:1px solid var(--future-border);border-radius:99px;background:var(--future-bg);color:var(--future-accent);font-size:.8125rem;font-weight:700;padding:.4rem .7rem;margin-bottom:1.25rem}.impact-review-note h2{font-size:clamp(1.8rem,3vw,2.5rem)}.impact-review-note>p{font-size:.9375rem}.impact-review-note>div{display:grid;grid-template-columns:24px 1fr;gap:.75rem;align-items:center;color:var(--future-accent);font-size:.9375rem}.impact-review-portfolio{padding-block:2rem;scroll-margin-top:110px}.impact-review-section-heading{max-width:720px;margin-bottom:1.5rem}.impact-review-portfolio .portfolio h3{font-size:1.5rem}.impact-review-close{padding-block:2rem 3rem;display:flex;align-items:center;justify-content:space-between;gap:2rem}.impact-review-close h2{font-size:1.8rem;max-width:27ch}.impact-review-close .button{flex-shrink:0}
+@media(max-width:800px){header.site-header .top nav.open{grid-template-columns:1fr 1fr}.programs-menu>div{min-width:0}.programs-menu{align-self:start}.impact-review-hero{grid-template-columns:1fr;gap:1.5rem;padding-block:1.5rem}.impact-review-close{flex-direction:column;align-items:start;gap:1rem}.impact-review-note{padding:1.5rem}.future-hero-figure{width:100%}.future-hero-figure .future-hero-art{max-height:390px}.home-footer .footer-top{min-width:0}.impact-review-portfolio .impact-x{grid-template-columns:1fr}}
+@media(max-width:480px){main h1{font-size:clamp(2.1rem,8.5vw,2.8rem)!important}.future-hero-copy>p{font-size:1rem}.future-hero h1.hero-long{max-width:100%}.future-hero-inner{gap:1.5rem}.future-hero-figure .future-hero-art{max-height:300px}.footer-top .footer-brand{max-width:100%}.home-footer .footer-cta{font-size:.8125rem;padding:.7rem .9rem}.future-capabilities{gap:.65rem}.impact-review-note h2{font-size:1.8rem}.future-home .flip-card small{font-size:.8125rem}.future-home .flip-card .flip-cue{font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}.site-icon{transition:none}}
+
+/* Primary content is readable immediately; do not hide it behind entrance effects. */
+.future-hero-copy>*,.future-hero-figure .future-hero-art,.future-hero .type-ch{opacity:1!important;animation:none!important;transform:none!important;filter:none!important}
+
+.future-hero .hl-line{opacity:1!important;animation:none!important;transform:none!important}
+#learning-rhythm,#parent-conversations,#partnership,#opportunities{scroll-margin-top:120px}
+@media(min-width:801px){.future-hero h1.hero-long{font-size:clamp(2.3rem,3.6vw,3.5rem)!important;line-height:1.12!important}}
+@media(max-width:800px){#learning-rhythm,#parent-conversations,#partnership,#opportunities{scroll-margin-top:150px}}

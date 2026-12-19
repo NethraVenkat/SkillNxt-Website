@@ -1,0 +1,9 @@
+import {THREE,kit,materialObject} from './objects';
+import {disposeTree} from '../program3d/shared';
+// Original material selectors rendered from the same objects used by the machine.
+export async function renderMaterialSheet(){
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(1024,256,false);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;renderer.setScissorTest(true);
+ const m=kit();for(const [i,name]of ['Paper','Plastic','Metal','Unknown'].entries()){
+  const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#fff9f0','#7e7892',2.5));const light=new THREE.DirectionalLight('#fff8e8',3);light.position.set(-3,5,5);scene.add(light);const object=materialObject(scene,name,[0,0,0],m),camera=new THREE.OrthographicCamera(-.65,.65,.65,-.65,.1,20);const bounds=new THREE.Box3().setFromObject(object),center=bounds.getCenter(new THREE.Vector3());camera.position.copy(center.clone().add(new THREE.Vector3(1.2,1.3,2.3)));camera.lookAt(center);camera.updateMatrixWorld();const corners=[];for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z])corners.push(new THREE.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse));const projected=new THREE.Box3().setFromPoints(corners),span=Math.max(projected.max.x-projected.min.x,projected.max.y-projected.min.y)*.64;camera.left=-span;camera.right=span;camera.top=span;camera.bottom=-span;camera.updateProjectionMatrix();renderer.setViewport(i*256,0,256,256);renderer.setScissor(i*256,0,256,256);await renderer.compileAsync(scene,camera);renderer.render(scene,camera);}
+ const data=renderer.domElement.toDataURL('image/png');renderer.dispose();renderer.forceContextLoss();return data;
+}

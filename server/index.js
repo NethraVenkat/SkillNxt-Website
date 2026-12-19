@@ -1,4 +1,6 @@
 import express from 'express';
+import { readFileSync } from 'node:fs';
+import { pageHtml } from './page-html.js';
 import { resolve } from 'node:path';
 import { openEnquiries } from './enquiries.js';
 import { validateEnquiry } from './validation.js';
@@ -28,8 +30,13 @@ app.post('/api/enquiries',(req,res)=>{
  return res.status(result==='created'?201:200).json({id:values.id});
 });
 app.use('/api',(_req,res)=>res.status(404).json({message:'Endpoint not found.'}));
-app.use(express.static('dist',{index:false}));
-app.get(/.*/,(_req,res)=>res.sendFile(resolve('dist/index.html')));
+const publicDirectory=resolve(process.env.SKILLNXT_PUBLIC_DIR || 'dist');
+app.use(express.static(publicDirectory,{index:false}));
+const pageTemplate=readFileSync(resolve(publicDirectory,'index.html'),'utf8');
+app.get(/.*/,(req,res)=>{
+ const origin=process.env.SITE_URL || req.protocol+'://'+req.get('host');
+ res.type('html').send(pageHtml(pageTemplate,req.path,origin));
+});
 app.use((err,_req,res,_next)=>{
  const status=[400,413].includes(err.status)?err.status:500;
  if(status===500) console.error('Request failed:',err.code||err.name);

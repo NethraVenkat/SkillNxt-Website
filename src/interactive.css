@@ -195,7 +195,6 @@ footer .footer-logo img { width: 104px; }
   .footer-skill-row { display: flex; justify-content: space-between; width: 100%; }
   .footer-skill-name { display: none; }
   .footer-brand p { display: none; }
-  .footer-cta { display: none !important; }
 }
 
 /* Even spacing: items in each footer row share the width equally */
@@ -399,9 +398,6 @@ header .top nav a, header .knowledge-nav, header .top-cta .button, header .theme
   header .top nav.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   header .top nav a { padding: .55rem 0; font-size: .95rem; }
 }
-/* Homepage hero: no forced height, content starts close to the header */
-.future-hero-inner { min-height: 0 !important; align-items: center; }
-.future-hero-copy { padding: 1.4rem 0 1.8rem !important; }
 /* Inner page heroes: less padding, text starts at the top */
 .inner-hero { padding-block: clamp(1.4rem, 3vw, 2.6rem) !important; }
 .themed-intro > .shell { align-items: start !important; }
@@ -412,15 +408,6 @@ header .top nav a, header .knowledge-nav, header .top-cta .button, header .theme
 .future-contact .status:empty { display: none; }
 .future-contact textarea { min-height: 0; }
 .future-faq { align-self: stretch; }
-
-/* Homepage FAQ: one answer open at a time; on desktop the card is exactly as tall as the form
-   beside it and the list scrolls inside if needed, so neither card ever shows empty space */
-@media (min-width: 801px) {
-  .future-bottom { align-items: stretch; }
-  .future-faq { contain: size; height: auto; }
-  .future-faq .home-faq-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; padding-right: .25rem; scrollbar-width: thin; }
-  .future-faq .home-faq-more { flex-shrink: 0; }
-}
 
 /* Wide screens: keep the whole header inside the page width */
 @media (min-width: 1381px) {

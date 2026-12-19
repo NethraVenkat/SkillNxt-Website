@@ -1,0 +1,56 @@
+.entrepreneurship-page .en-hero-art .ls-scene{height:100%;min-height:0;background:transparent;border:0}
+.entrepreneurship-page .en-hero-art .ls-scene-host{height:100%}
+.entrepreneurship-page .ai-lab .ai-heading{margin-bottom:12px}
+.entrepreneurship-page .ai-lab .ai-heading p{max-width:none}
+.entrepreneurship-page .en-studio{align-items:stretch}
+.entrepreneurship-page .en-controls{gap:12px}
+.entrepreneurship-page .en-fields{display:grid;gap:9px}
+.entrepreneurship-page .en-fields label{display:grid;gap:4px;font:500 14px/1.3 'Segoe UI',Arial,sans-serif}
+.entrepreneurship-page .en-fields textarea{box-sizing:border-box;width:100%;min-height:40px;max-height:120px;padding:9px 12px;resize:vertical;border:1px solid var(--ai-line);border-radius:9px;background:var(--ai-bg);color:var(--ai-ink);font:400 14px/1.45 'Segoe UI',Arial,sans-serif}
+.entrepreneurship-page .en-fields textarea::placeholder{color:var(--ai-muted);opacity:.8}
+.entrepreneurship-page .en-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.entrepreneurship-page .en-actions .ai-reset{border:0;background:transparent;color:var(--ai-accent);font:500 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.entrepreneurship-page .en-status{font-size:12px;line-height:1.3;min-height:16px}
+.entrepreneurship-page .en-preview{display:grid;grid-template-rows:minmax(135px,1fr) auto;min-width:0;min-height:0;justify-items:center}
+.entrepreneurship-page .en-visual{width:100%;min-height:155px;max-height:175px}
+.entrepreneurship-page .en-visual .ls-scene,.entrepreneurship-page .en-visual .ls-scene-host{height:100%;min-height:135px;background:transparent;border:0}
+.entrepreneurship-page .en-preview-bottom{display:flex;align-items:end;justify-content:center;gap:34px;width:100%}
+.entrepreneurship-page .en-phone{box-sizing:border-box;position:relative;width:204px;height:300px;padding:17px 9px 15px;border:4px solid #252444;border-radius:26px;background:#252444;box-shadow:10px 17px 26px #25244430,2px 3px 4px #25244430;flex:none}
+.entrepreneurship-page .en-phone{padding:0;border:0;border-radius:0;background:transparent;box-shadow:10px 17px 26px #25244420}
+.entrepreneurship-page .en-phone-image{display:block;position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill}
+.entrepreneurship-page .en-speaker{position:absolute;z-index:1;top:7px;left:50%;transform:translateX(-50%);width:39px;height:4px;border-radius:4px;background:#718098}
+.entrepreneurship-page .en-home{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:37px;height:3px;border-radius:3px;background:#aab2c3}
+.entrepreneurship-page .en-screen{position:absolute;z-index:1;left:8.1%;right:8.1%;top:7.1%;bottom:6.9%;overflow:auto;background:var(--ai-bg);border-radius:9px;padding:9px;box-sizing:border-box;scrollbar-width:thin}
+.entrepreneurship-page .en-pitch-content h4{font:400 20px/1.16 Georgia,serif;color:var(--ai-ink);margin:0 0 8px}
+.entrepreneurship-page .en-pitch-content section{border-top:1px solid var(--ai-line);padding:5px 0}
+.entrepreneurship-page .en-pitch-content strong{display:block;color:var(--ai-accent);font:600 10px/1.3 'Segoe UI',Arial,sans-serif}
+.entrepreneurship-page .en-pitch-content p{font-size:11px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.entrepreneurship-page .en-progress{align-self:center;display:grid;gap:11px;justify-items:start;font-size:15px}
+.entrepreneurship-page .en-progress-track{height:7px;width:150px;border-radius:7px;background:var(--ai-line);overflow:hidden}
+.entrepreneurship-page .en-progress-track i{display:block;height:100%;border-radius:7px;background:var(--ai-accent);transition:width .25s}
+.entrepreneurship-page .en-progress .ai-link{border:0;background:transparent;padding:0;text-align:left;cursor:pointer;font-weight:500}
+.entrepreneurship-page .en-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;background:#17152bc9;padding:16px}
+.entrepreneurship-page .en-dialog{position:relative;box-sizing:border-box;max-height:calc(100dvh - 32px);width:min(420px,calc((100dvh - 32px)*.667),100%);aspect-ratio:2/3;padding:0;border:0;border-radius:0;background:transparent;color:var(--ai-ink);filter:drop-shadow(0 26px 35px #0008);transform-origin:center 65%}
+.entrepreneurship-page .en-dialog-screen{position:absolute;z-index:1;left:8.1%;right:8.1%;top:7.1%;bottom:6.9%;overflow:auto;scrollbar-width:thin;background:var(--ai-bg);border-radius:20px}
+.entrepreneurship-page .en-dialog .en-pitch-poster{min-height:100%;box-sizing:border-box;padding:28px 27px 20px;border-radius:17px;background:linear-gradient(145deg,#fffdfa,#f6f1ff 70%,#e8e1fa);position:relative}
+.entrepreneurship-page .en-poster-top{display:flex;justify-content:space-between;gap:12px;align-items:center;font:700 10px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#68439c}
+.entrepreneurship-page .en-poster-top span:last-child{font-weight:500;color:#5a5870;text-align:right}
+.entrepreneurship-page .en-dialog .en-poster-top span:last-child{visibility:hidden}
+.entrepreneurship-page .en-dialog .en-pitch-content h4{font-size:clamp(31px,4vw,39px);line-height:1.08;margin:30px 0 16px;max-width:11ch;color:#252444}
+.entrepreneurship-page .en-poster-idea{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:#7850bd}
+.entrepreneurship-page .en-poster-bulb{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e7d6ff;color:#68439c;font-size:25px;box-shadow:0 0 18px #b89eea99}
+.entrepreneurship-page .en-poster-line{width:34px;height:2px;background:#b9a7d3}
+.entrepreneurship-page .en-poster-node{width:11px;height:11px;border:3px solid #b9a7d3;border-radius:50%;background:#fff}
+.entrepreneurship-page .en-dialog .en-pitch-blocks{display:grid;gap:0}
+.entrepreneurship-page .en-dialog .en-pitch-content section{display:grid;grid-template-columns:31px minmax(0,1fr);gap:8px;padding:10px 0;border-color:#d6c8ed}
+.entrepreneurship-page .en-dialog .en-pitch-content section:last-child{border-bottom:0}
+.entrepreneurship-page .en-dialog .en-poster-number{display:block;color:#a17dca;font:600 13px/1.4 'Segoe UI',Arial,sans-serif}
+.entrepreneurship-page .en-dialog .en-pitch-content strong{font-size:12px;color:#68439c}
+.entrepreneurship-page .en-dialog .en-pitch-content p{font-size:14px;line-height:1.45;color:#252444}
+.entrepreneurship-page .en-poster-footer{margin-top:16px;padding-top:9px;border-top:1px solid #d6c8ed;color:#5a5870;font:500 11px/1.3 'Segoe UI',Arial,sans-serif}
+.entrepreneurship-page .en-close{position:absolute;z-index:3;top:8%;right:10%;width:34px;height:34px;border:1px solid #d6c8ed;border-radius:50%;background:#fffdfa;color:#252444;font-size:23px;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.entrepreneurship-page .en-overlay{animation:en-fade-in .22s ease both}.entrepreneurship-page .en-dialog{animation:en-poster-open .32s cubic-bezier(.2,.8,.2,1) both}@keyframes en-fade-in{from{opacity:0}to{opacity:1}}@keyframes en-poster-open{from{opacity:.7;transform:translateY(70px) scale(.48)}to{opacity:1;transform:translateY(0) scale(1)}}}
+@media(min-width:1100px) and (min-height:700px){.entrepreneurship-page .ai-lab{min-height:var(--ls-available);display:grid;align-items:center;padding-block:18px}.entrepreneurship-page .en-studio{min-height:min(480px,calc(var(--ls-available) - 105px))}.entrepreneurship-page .en-hero-art{height:min(66vh,calc(var(--ls-available) - 24px))}}
+@media(max-width:1100px){.entrepreneurship-page .en-studio{grid-template-columns:1fr}.entrepreneurship-page .en-preview{grid-template-rows:180px auto}.entrepreneurship-page .en-preview-bottom{align-items:center}}
+@media(max-width:600px){.entrepreneurship-page .en-preview-bottom{gap:12px}.entrepreneurship-page .en-phone{width:185px;height:290px}.entrepreneurship-page .en-progress{font-size:13px}.entrepreneurship-page .en-progress-track{width:110px}.entrepreneurship-page .en-dialog{width:min(390px,calc((100dvh - 32px)*.667),100%)}.entrepreneurship-page .en-dialog .en-pitch-poster{padding:24px 18px 16px}.entrepreneurship-page .en-visual{max-height:145px}}
+@media(prefers-reduced-motion:reduce){.entrepreneurship-page .en-progress-track i{transition:none}}

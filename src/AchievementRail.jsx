@@ -1,66 +1,62 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { stories } from './achievementStories';
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {stories} from './achievementStories';
+import Icon from './ProgramIcon';
 import './achievement-rail.css';
 
-export default function AchievementRail() {
- const rail=useRef(null), dialog=useRef(null);
- const [selected,setSelected]=useState(null);
- const [orderedStories,setOrderedStories]=useState(stories);
- const recycleOffset=useRef(null);
- useLayoutEffect(()=>{if(recycleOffset.current!==null){rail.current.scrollLeft=recycleOffset.current;recycleOffset.current=null;}},[orderedStories]);
- const [paused,setPaused]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- const [hovered,setHovered]=useState(false), [focused,setFocused]=useState(false);
- const [inView,setInView]=useState(false);
- const [reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{
-  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const change=()=>{setReduced(media.matches);if(media.matches)setPaused(true);};
-  media.addEventListener('change',change);
-  const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting),{threshold:.15});
-  observer.observe(rail.current);
-  return()=>{observer.disconnect();media.removeEventListener('change',change);};
- },[]);
- useEffect(()=>{
-  if(paused||hovered||focused||selected||!inView||reduced)return;
-  let frame,last=0,offset=rail.current.scrollLeft;
-  const move=time=>{
-   const element=rail.current;
-   if(last&&!document.hidden){
-    const first=element.querySelector('article');
-    const stride=first.getBoundingClientRect().width+20;
-    offset+=Math.min(time-last,40)*.045;
-    // Wait until the entire leading card has crossed the viewport edge.
-    // The track's responsive left padding is part of that distance.
-    const inset=parseFloat(getComputedStyle(element).paddingLeft)||0;
-    if(offset>=stride+inset){
-     offset-=stride;
-     recycleOffset.current=offset;
-     setOrderedStories(items=>[...items.slice(1),items[0]]);
-    }else element.scrollLeft=offset;
-   }
-   last=time;frame=requestAnimationFrame(move);
-  };
-  frame=requestAnimationFrame(move);
-  return()=>cancelAnimationFrame(frame);
- },[paused,hovered,focused,selected,inView,reduced]);
- useEffect(()=>{
-  if(!selected)return;
-  dialog.current.showModal();
-  const before=document.body.style.overflow;
-  document.body.style.overflow='hidden';
-  return()=>{document.body.style.overflow=before;};
- },[selected]);
+const cardSummaries={
+ aishi:['New ideas from everyday materials.','Age 14 at recognition · Assam'],
+ om:['Curiosity, made tangible.','Grade 7 in source · Andhra Pradesh'],
+ garvita:['Small changes. Collective action.','Began at 13 · India'],
+ vinisha:['A cleaner, solar-powered idea.','Age 14 in profile · Tamil Nadu'],
+ gitanjali:['A question about water.','Age 11 in 2017 · Colorado, US'],
+ rishab:['Coding for bigger questions.','Age 13 in 2018 · Oregon, US']
+};
 
- function close(){dialog.current.close();}
+export default function AchievementRail(){
+ const rail=useRef(null),dialog=useRef(null),restoreFocus=useRef(null),pendingOffset=useRef(null),frame=useRef(0),moving=useRef(false),manualTimer=useRef(0),userScrolling=useRef(false);
+ const [ordered,setOrdered]=useState(stories),[selected,setSelected]=useState(null),[paused,setPaused]=useState(false),[resumeRequested,setResumeRequested]=useState(false),[focused,setFocused]=useState(false),[visible,setVisible]=useState(false),[hidden,setHidden]=useState(document.hidden),[count,setCount]=useState(4),[cycle,setCycle]=useState(0),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
+ useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(media.matches),visibility=()=>setHidden(document.hidden),observer=new IntersectionObserver(([e])=>setVisible(e.isIntersecting),{threshold:.2});observer.observe(rail.current);media.addEventListener('change',change);document.addEventListener('visibilitychange',visibility);return()=>{observer.disconnect();media.removeEventListener('change',change);document.removeEventListener('visibilitychange',visibility);cancelAnimationFrame(frame.current);clearTimeout(manualTimer.current);};},[]);
+ useLayoutEffect(()=>{if(pendingOffset.current!==null){rail.current.scrollLeft=pendingOffset.current;pendingOffset.current=null;moving.current=false;}queueMicrotask(()=>setFocused(!!rail.current?.closest('section')?.querySelector('.achievement-rail-track :focus-visible,.achievement-rail-track:focus-visible')));},[ordered]);
+ useLayoutEffect(()=>{const element=rail.current;let lastWidth=0,cancelled=false;const measure=()=>{if(cancelled)return;const width=element.clientWidth;if(Math.abs(width-lastWidth)<1&&lastWidth)return;lastWidth=width;cancelAnimationFrame(frame.current);moving.current=false;pendingOffset.current=null;element.scrollLeft=0;const n=width<600?1:width<1000?2:Math.min(4,Math.floor((width+16)/296));element.style.setProperty('--rail-count',n);setCount(n);const rows=['name','context','headline','result','source'];for(const name of rows)element.style.removeProperty('--rail-row-'+name);for(const name of rows){const nodes=[...element.querySelectorAll('[data-row="'+name+'"]')];element.style.setProperty('--rail-row-'+name,Math.ceil(Math.max(...nodes.map(e=>e.getBoundingClientRect().height)))+'px');}};const observer=new ResizeObserver(measure);observer.observe(element);document.fonts.ready.then(measure);measure();return()=>{cancelled=true;observer.disconnect();};},[]);
+ function step(direction,manual=false){if(manual){setCycle(v=>v+1);}if(moving.current)return;const el=rail.current;if(!el)return;moving.current=true;const stride=el.querySelector('article').getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap);const finish=()=>{if(direction>0){pendingOffset.current=0;setOrdered(items=>[...items.slice(1),items[0]]);}else moving.current=false;setCycle(v=>v+1);};const animate=()=>{const from=direction>0?0:stride,to=direction>0?stride:0;let start;const tick=time=>{if(start===undefined)start=time;const t=reduced?1:Math.min((time-start)/440,1),eased=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;el.scrollLeft=from+(to-from)*eased;if(t<1)frame.current=requestAnimationFrame(tick);else finish();};frame.current=requestAnimationFrame(tick);};if(direction<0){pendingOffset.current=stride;setOrdered(items=>[items.at(-1),...items.slice(0,-1)]);frame.current=requestAnimationFrame(()=>{moving.current=true;animate();});}else animate();}
+ const readingPause=focused&&!resumeRequested;
+ const playbackPaused=paused||readingPause||reduced;
+ const stopped=playbackPaused||selected||!visible||hidden;
+ // Move at a constant CSS-pixel speed. Rotate one card at the boundary while
+ // preserving the fractional offset, so the loop never pauses or jumps back.
+ useEffect(()=>{
+  if(stopped)return;
+  let animation=0,previous,offset=rail.current?.scrollLeft||0;
+  const tick=time=>{
+   const elapsed=previous===undefined?0:Math.min(time-previous,48);previous=time;
+   const el=rail.current;
+   if(el&&!moving.current&&!userScrolling.current){
+    const card=el.querySelector('article'),stride=card.getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap);
+    offset+=elapsed*.032;
+    if(offset>=stride){offset-=stride;moving.current=true;pendingOffset.current=offset;setOrdered(items=>[...items.slice(1),items[0]]);}
+    else el.scrollLeft=offset;
+   }else if(el)offset=el.scrollLeft;
+   animation=requestAnimationFrame(tick);
+  };
+  animation=requestAnimationFrame(tick);
+  return()=>cancelAnimationFrame(animation);
+ },[stopped,cycle,count]);
+ function navigate(direction){step(direction,true);}
+ function settle(){if(moving.current||!userScrolling.current)return;clearTimeout(manualTimer.current);manualTimer.current=setTimeout(()=>{const el=rail.current;if(!el||moving.current)return;const stride=el.querySelector('article').getBoundingClientRect().width+parseFloat(getComputedStyle(el).columnGap),index=Math.round(el.scrollLeft/stride);userScrolling.current=false;pendingOffset.current=0;setOrdered(items=>[...items.slice(index),...items.slice(0,index)]);},140);}
+ useEffect(()=>{if(!selected)return;const el=dialog.current,body=document.body,previousOverflow=body.style.overflow,previousPadding=body.style.paddingRight;const gutter=innerWidth-document.documentElement.clientWidth;body.style.overflow='hidden';if(gutter)body.style.paddingRight=gutter+'px';el.showModal();el.scrollTop=0;const head=el.querySelector('.achievement-dialog-bar'),measure=()=>el.style.setProperty('--program-dialog-header',head.getBoundingClientRect().height+'px');measure();const observer=new ResizeObserver(measure);observer.observe(head);return()=>{observer.disconnect();body.style.overflow=previousOverflow;body.style.paddingRight=previousPadding;restoreFocus.current?.focus({preventScroll:true});};},[selected]);
+ const close=()=>{dialog.current?.close();setSelected(null);};
  return <section className="achievement-rail-section" id="achievements" aria-labelledby="achievement-rail-title">
-  <div className="shell achievement-rail-heading"><div><p className="nx-label">Real stories. Remarkable beginnings.</p><p className="achievement-rail-tagline">Your child could be next.</p><h2 id="achievement-rail-title">A little curiosity.<br/><em>A world of possibility.</em></h2><p>Meet young people who turned an observation into an idea worth sharing. Their journeys might spark the next question your child asks.</p></div><aside className="achievement-rail-invitation"><span>The next chapter starts with curiosity</span><h3>One question can start<br/>something remarkable.</h3><p>Give your child the space to explore, create and discover what they can do.</p><a href="#grade-studio">Find their starting point</a></aside></div>
-  <div className="achievement-rail-window"><div className="achievement-rail-track" ref={rail} role="region" aria-label="Young achiever stories" tabIndex={0} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}} onPointerDown={()=>setPaused(true)}>
-   {orderedStories.map(story=><article className={'achievement-rail-card rail-tone-'+story.id} key={story.id}><div className="achievement-rail-photo"><img src={'/achievements/'+story.image} alt={story.alt} width="800" height="500" loading="lazy" decoding="async" style={{objectPosition:story.position}}/><span>{story.category}</span></div><div className="achievement-rail-copy"><p className="achievement-rail-name">{story.name}</p><p className="achievement-rail-context">{story.context} · {story.place}</p><h3>{story.title}</h3><p className="achievement-rail-result">{story.result}</p><div className="achievement-rail-card-bottom"><span>{story.source}<small>{story.evidence.length} {story.evidence.length===1?'source':'sources'}</small></span><button type="button" aria-haspopup="dialog" onClick={()=>setSelected(story)}>Read {story.name.split(' ')[0]}’s story</button></div></div></article>)}
-  </div></div>
-  <div className="shell achievement-rail-foot"><button className="achievement-rail-motion" type="button" onClick={()=>setPaused(p=>!p)} disabled={reduced} aria-label={paused?'Play achievement movement':'Pause achievement movement'}><span aria-hidden="true">{paused?'▶':'Ⅱ'}</span>{reduced?'Motion off':paused?'Resume motion':'Pause motion'}</button><p>Independent young achievers, shared for inspiration. These are not SkillNxT student outcomes or endorsements.</p></div>
-  <dialog className="achievement-story-dialog" ref={dialog} aria-labelledby="achievement-story-title" onClose={()=>setSelected(null)} onClick={e=>{if(e.target===e.currentTarget)close();}}>
-   {selected&&<><div className="achievement-dialog-bar"><span>{selected.category} / A real learning journey</span><button type="button" onClick={close} autoFocus aria-label="Close achievement story">Close</button></div><div className="achievement-dialog-content"><p className="nx-label">{selected.place} · {selected.context}</p><h2 id="achievement-story-title">{selected.name}</h2><p className="achievement-dialog-intro">{selected.intro}</p><div className="achievement-dialog-result">{selected.result}</div><div className="achievement-dialog-columns"><div><h3>How the idea grew</h3><ol>{selected.journey.map(item=><li key={item}>{item}</li>)}</ol><aside><h3>A starting point of your own</h3><p>{selected.prompt}</p><Link to={'/learning-areas/'+selected.area}>{selected.skill}</Link><small>A suggested activity inspired by the story.</small></aside></div><div><h3>Read the published evidence</h3><div className="achievement-dialog-sources">{selected.evidence.map(article=><a href={article.url} key={article.url} target="_blank" rel="noopener noreferrer"><span>{article.kind} · {article.publisher}</span><strong>{article.title}</strong><time>{article.date}</time><p>{article.supports}</p><b>Read source <span className="sr-only">(opens in a new tab)</span></b></a>)}</div></div></div><p className="achievement-dialog-credit">Photo: {selected.credit}. Ages and grades refer to the source’s reporting period. {selected.id==='rishab'?'This student research story does not establish clinical effectiveness.':''}</p></div></>}
+ <div className="program-reveal-surface">
+  <div className="shell achievement-rail-heading"><div><p className="nx-label">Young innovators and their stories</p><h2 id="achievement-rail-title">A little curiosity. <em>A world of possibility.</em></h2><p>Meet young people who turned everyday observations into ideas worth sharing. Their journeys might inspire the next question your child asks.</p></div><aside className="achievement-rail-invitation"><h3>One question can start something remarkable.</h3><p>Give your child the space to explore, create and discover what they can do.</p><a className="program-secondary" href="#grade-studio">Find their starting point <Icon name="arrow"/></a></aside></div>
+
+  <div className="shell program-carousel-header"><div className="program-carousel-controls"><button type="button" onClick={()=>navigate(-1)} aria-label="Previous achievement"><Icon name="previous"/></button><button type="button" onClick={()=>{userScrolling.current=false;clearTimeout(manualTimer.current);setPaused(!playbackPaused);setResumeRequested(playbackPaused);}} disabled={reduced} aria-label={playbackPaused?'Play achievement movement':'Pause achievement movement'}><Icon name={playbackPaused?'play':'pause'}/>{playbackPaused?'Play':'Pause'}</button><button type="button" onClick={()=>navigate(1)} aria-label="Next achievement"><Icon name="next"/></button></div></div>
+  <div className="shell achievement-rail-window"><div ref={rail} className="achievement-rail-track" role="region" aria-label="Young achiever stories" tabIndex={0} onFocusCapture={e=>{if(e.target.matches(':focus-visible')){setFocused(true);setResumeRequested(false);}}} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFocused(false);}} onPointerDown={()=>{setResumeRequested(false);setPaused(true);userScrolling.current=true;}} onWheel={e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){setPaused(true);userScrolling.current=true;}}} onScroll={settle} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();navigate(e.key==='ArrowRight'?1:-1);}}} aria-roledescription="carousel">
+   {ordered.map((story,index)=><article inert={index>=count?true:undefined} key={story.id} data-story={story.id} className={'achievement-rail-card rail-tone-'+story.id}><div className="achievement-rail-photo"><img src={'/achievements/'+story.image} alt={story.alt} width="800" height="500" loading="lazy" decoding="async" style={{objectPosition:story.position}}/></div><div className="achievement-rail-copy"><span className="program-story-category">{story.category}</span><p data-row="name" className="achievement-rail-name">{story.name}</p><p data-row="context" className="achievement-rail-context">{cardSummaries[story.id][1]}</p><h3 data-row="headline">{cardSummaries[story.id][0]}</h3><p data-row="result" className="achievement-rail-result"><Icon name={story.category==='Community'?'collaborate':'idea'}/><span>{story.result}</span></p><div className="achievement-rail-card-bottom"><span data-row="source">{story.source}<small>{story.evidence.length} {story.evidence.length===1?'source':'sources'}</small></span><button type="button" aria-haspopup="dialog" onClick={e=>{restoreFocus.current=e.currentTarget;setSelected(story);}}>Read {story.name.split(' ')[0]}’s story <Icon name="arrow"/></button></div></div></article>)}
+  </div></div><div className="shell achievement-rail-foot"><p>Independent young achievers featured for inspiration, not SkillNxT student outcomes.</p></div>
+ </div>
+  <dialog ref={dialog} className="achievement-story-dialog" aria-labelledby="achievement-story-title" onKeyDown={e=>{if(e.key!=='Tab')return;const items=[...e.currentTarget.querySelectorAll('button:not([disabled]),a[href]')].filter(el=>el.getClientRects().length),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}} onCancel={e=>{e.preventDefault();close();}} onClose={()=>{if(!dialog.current?.open)setSelected(null);}} onClick={e=>{if(e.target===e.currentTarget)close();}}>
+   {selected&&<><div className="achievement-dialog-bar"><span>{selected.category}</span><button type="button" onClick={close} autoFocus aria-label="Close achievement story"><Icon name="close"/>Close</button></div><div className="achievement-dialog-content"><div className="program-story-intro"><figure><img src={'/achievements/'+selected.image} alt={selected.alt} width="800" height="500" style={{objectPosition:selected.position}}/><figcaption>{selected.credit.startsWith('Photo')?selected.credit:'Photo: '+selected.credit}</figcaption></figure><div><p className="nx-label">{selected.place} · {selected.context}</p><h2 id="achievement-story-title">{selected.name}</h2><h3 className="program-story-original-headline">{selected.title}</h3><p className="achievement-dialog-intro">{selected.intro}</p><div className="achievement-dialog-result">{selected.result}</div></div></div><div className="program-story-development"><div><h3>How the idea grew</h3><ol>{selected.journey.map(item=><li key={item}>{item}</li>)}</ol></div><aside><h3>Try an idea of your own</h3><p>{selected.prompt}</p><Link to={'/learning-areas/'+selected.area}>{selected.skill}<Icon name="arrow"/></Link><small>A suggested activity inspired by the story.</small></aside></div><section className="program-story-sources"><h3>Sources and further reading</h3><div className="achievement-dialog-sources" style={{'--source-columns':Math.min(3,selected.evidence.length)}}>{selected.evidence.map(article=><a href={article.url} key={article.url} target="_blank" rel="noopener noreferrer"><span>{article.kind} · {article.publisher}</span><strong>{article.title}</strong><time>{article.date}</time><p>{article.supports}</p><b>Read source <Icon name="external"/><span className="sr-only">(opens in a new tab)</span></b></a>)}</div></section><p className="achievement-dialog-credit">Ages and grades refer to the source’s reporting period. {selected.id==='rishab'?'This student research story does not establish clinical effectiveness.':''}</p></div></>}
   </dialog>
  </section>;
 }

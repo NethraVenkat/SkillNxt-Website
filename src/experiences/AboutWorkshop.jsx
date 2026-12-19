@@ -1,0 +1,71 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {Link} from 'react-router-dom';
+import './about-workshop.css';
+import './about-studio.css';
+
+const scenarios=[
+ {label:'Include a quiet thinker',title:'An idea deserves more than one way in.',brief:'A teammate has a useful idea but would rather draw than present. Give them a way to contribute.',question:'“Where should a visitor turn?”',action:'Add a direction marker',result:'The sketch now includes a clear turning point. A teammate’s question helped make the idea easier to follow.'},
+ {label:'Improve a first attempt',title:'Change the design. Keep the curiosity.',brief:'A paper crossing needs another attempt. Adjust its span or add a support, then decide what a fair test would keep the same.',question:'“How will we compare this with the first attempt?”',action:'Add a comparison note',result:'The plan now records what changed and what to keep the same. A physical test is still needed to find out how the model behaves.'},
+ {label:'Work through two ideas',title:'Different priorities can improve one plan.',brief:'Your team is choosing a sorting-station location. Compare the routes, then respond to a visitor’s concern.',question:'“How will someone new find the station?”',action:'Add a wayfinding sign',result:'The route now has a sign at the junction. Next, ask someone new to follow it and check whether they notice the sign.'}
+];
+
+function StudioIcon({name}){
+ const paths={people:<><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m3 11v-3a6 6 0 0 0-3-5"/></>,sketch:<><path d="m4 16 11-11 4 4L8 20H4v-4Zm9-9 4 4M4 4h6M4 9h2M13 20h7"/></>,write:<><path d="M7 3h10v18H3V7l4-4Zm0 0v4H3m5 5h5m-5 4h5m5-9 2-2 2 2-7 7-3 1 1-3 5-5Z"/></>,bridge:<><path d="M3 19V9m18 10V9M3 13h18M5 13l7-7 7 7M8 13v6m8-6v6M1 19h22"/></>,route:<><circle cx="6" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 8v7a4 4 0 0 0 4 4h5m3-3V9a4 4 0 0 0-4-4h-2"/></>,entrance:<><path d="M4 21V5l12-2v18M1 21h21M16 8h4v13M11 12v3"/></>,stalls:<><path d="m3 8 2-5h14l2 5v4H3V8Zm2 4v9h14v-9M9 21v-6h6v6M3 8h18M8 3v5m8-5v5"/></>,idea:<><path d="M8 17c0-4-4-4-4-8a8 8 0 0 1 16 0c0 4-4 4-4 8M8 17h8m-8 4h8M12 5v5"/></>,reset:<><path d="M3 10a9 9 0 1 1 1 8M3 3v7h7"/></>,arrow:<path d="M4 12h16m-6-6 6 6-6 6"/>,check:<path d="m5 12 4 4L19 6"/>,support:<><path d="M4 5h16M8 5v14m8-14v14M4 19h16m-8-14v14"/></>};
+ return <svg className="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.idea}</svg>;
+}
+function ChoiceCard({title,description,icon,selected,onClick,className=''}){
+ return <button className={'studio-choice '+className} aria-pressed={selected} onClick={onClick}><span className="studio-choice-icon"><StudioIcon name={icon}/></span><span className="studio-choice-copy"><strong>{title}</strong><small>{description}</small></span><span className="studio-selection" aria-hidden="true">{selected&&<StudioIcon name="check"/>}</span></button>;
+}
+function useStudioAlignment(sectionRef){
+ useEffect(()=>{
+  const section=sectionRef.current,root=document.documentElement,header=document.querySelector('header');
+  if(!section||!header)return;
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0,disposed=false;
+  const measure=()=>{
+   frame=0;if(disposed)return;
+   const headerHeight=header.getBoundingClientRect().height;
+   const fits=section.getBoundingClientRect().height+headerHeight+20<=window.innerHeight;
+   root.style.setProperty('--about-studio-header-height',headerHeight+'px');
+   root.classList.toggle('about-studio-snap',window.innerWidth>=1101&&fits&&!motion.matches&&!section.querySelector('.studio-feedback-open'));
+  };
+  const schedule=()=>{if(!frame&&!disposed)frame=window.requestAnimationFrame(measure);};
+  const resize=new ResizeObserver(schedule);resize.observe(section);resize.observe(header);
+  const mutation=new MutationObserver(schedule);mutation.observe(section,{subtree:true,childList:true,attributes:true});
+  window.addEventListener('resize',schedule,{passive:true});motion.addEventListener('change',schedule);document.fonts.ready.then(schedule);measure();
+  return ()=>{disposed=true;window.cancelAnimationFrame(frame);resize.disconnect();mutation.disconnect();window.removeEventListener('resize',schedule);motion.removeEventListener('change',schedule);root.classList.remove('about-studio-snap');root.style.removeProperty('--about-studio-header-height');};
+ },[sectionRef]);
+}
+
+function FairSketch({location=0,marked=false,caption,explain=false,participation=false}){
+ if(participation)return <><div className={'lab-participation'+(explain?' is-explanation':'')+((caption||'').length>60?' has-extended-response':'')} role="img" aria-label={'Shared project board showing '+(explain?'a written explanation':'a student sketch')+(marked?' and teammate feedback':'')}>
+  <div className="lab-notebook-scene"><div className="lab-project-notebook" aria-hidden="true"/>
+  <div className="lab-contribution" key={explain?'explain':'sketch'}><span>{explain?'Written explanation':'Shared sketch'}</span><strong key={caption}>{caption||'Find the sorting station'}</strong>{!explain&&<div className="lab-sketch-route" aria-hidden="true"><i/><b/><i/></div>}{explain&&<p>A different way to share the same idea.</p>}</div></div>
+  {marked&&<div className="lab-peer-note"><strong>A teammate asks</strong><span>Where should a visitor turn?</span><b>Turning point added &rarr;</b></div>}
+ </div><div className={'aw-board-caption'+(explain?' aw-explanation':'')}><span>{explain?'A teammate’s explanation':'The shared project board'}</span><strong>{caption||'A lower-waste school fair'}</strong></div></>;
+ const station=location?{x:680,y:180}:{x:230,y:230};
+ return <><div className="about-fair-preview" role="img" aria-label={(location?'Sorting station beside the stalls':'Sorting station near the entrance')+(marked?', with a wayfinding sign':'')}><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><filter id="about-object-shadow"><feDropShadow dx="0" dy="4" stdDeviation="3" floodOpacity=".18"/></filter></defs><rect x="14" y="20" width="772" height="268" rx="22" fill="#c6b99f"/><rect x="14" y="12" width="772" height="268" rx="22" fill="#e6dfd1" stroke="#baac94"/><rect x="300" y="203" width="280" height="59" rx="14" fill="#acc09b"/><path d="M100 250V198Q100 166 170 166H680V180M100 198H230V230" fill="none" stroke="#fcf8ee" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round"/><g filter="url(#about-object-shadow)">{[235,455].map(x=><svg key={x} x={x} y="13" width="116" height="145" viewBox="0 0 543 724"><image href="/about-lab-objects.png" width="2172" height="724"/></svg>)}</g><text x="404" y="160" textAnchor="middle">Activity stalls</text><path d="M55 265V216H145V265" stroke="#795498" strokeWidth="8" fill="none"/><text x="100" y="279" textAnchor="middle">Entrance</text><path key={location} className="about-decision-route" d={location?'M100 250V198Q100 166 170 166H680V180':'M100 250V198H230V230'} fill="none" stroke="#8654b5" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><g key={'station-'+location} filter="url(#about-object-shadow)"><ellipse cx={station.x} cy={station.y} rx="37" ry="7" fill="#3d334733"/><svg x={station.x-47} y={station.y-74} width="94" height="74" viewBox="576 208 478 377"><image href="/about-lab-objects.png" width="2172" height="724"/></svg></g>{marked&&<g transform="translate(170 166)"><path d="M0 0V-34" stroke="#755b42" strokeWidth="5"/><rect x="-20" y="-52" width="54" height="22" rx="4" fill="#6843aa"/><path d="M-10-41H22m-6-5 6 5-6 5" stroke="#fff" strokeWidth="2.5" fill="none"/></g>}</svg></div><div className="aw-board-caption about-location-caption" aria-live="polite"><span>Selected location</span><strong>{location?'Beside the stalls':'Near the entrance'}</strong></div></>;
+
+}
+function BridgeSketch({span,support,noted}){
+ return <><div className="lab-engineering" style={{'--bridge-span':span}} role="img" aria-label={'Folded paper bridge design with a '+span+' centimetre span'+(support?' and a centre support':'')}>
+  <div className="lab-span-measure"><span>{span} cm sketch span</span><i/><i/></div>
+  <div className="lab-bridge-ground"/>
+  <div className="lab-platform platform-left"/><div className="lab-platform platform-right"/>
+  {support&&<div className="lab-centre-support aw-support"><span/></div>}
+  <div className="lab-paper-deck"><span/></div>
+  {noted&&<div className="lab-comparison-note aw-test-note"><strong>Keep the same</strong><span>Paper &middot; test weight</span></div>}
+  <span className="aw-dimension lab-bridge-dimension">{span} cm sketch span</span>
+ </div><div className="aw-board-caption"><span>Design preview &middot; not a strength simulation</span><strong>{support?'A centre support has been added.':'A single span between two banks.'}</strong></div></>;
+}
+function Workshop({scenario}){
+ const data=scenarios[scenario];
+ const [mode,setMode]=useState('sketch'),[caption,setCaption]=useState('Find the sorting station'),[span,setSpan]=useState(18),[support,setSupport]=useState(false),[location,setLocation]=useState(0),[feedback,setFeedback]=useState(false),[applied,setApplied]=useState(false);
+ return <div className={'aw-workspace lab-scenario-'+scenario}><div className="aw-controls studio-controls"><h3>{data.title}</h3><p>{scenario===2?'Where should your team place the sorting station?':data.brief}</p>
+  {scenario===0&&<><div className="aw-options" role="group" aria-label="Choose a way to contribute">{[['sketch','Show a sketch','Share an idea through a drawing.'],['explain','Draft an explanation','Express an idea through written words.']].map(([id,label,description])=><ChoiceCard key={id} title={label} description={description} icon={id==='sketch'?'sketch':'write'} selected={mode===id} onClick={()=>setMode(id)}/>)}</div><label className="aw-input">{mode==='sketch'?'Give the sketch a title':'Write a short explanation'}<input maxLength="85" value={caption} onChange={e=>setCaption(e.target.value)} placeholder="What should a visitor know?"/></label></>}
+  {scenario===1&&<><label className="aw-input studio-span" htmlFor="studio-bridge-span"><span>Sketch span</span><output htmlFor="studio-bridge-span">{span}<small>cm</small></output><input id="studio-bridge-span" type="range" min="8" max="18" value={span} style={{'--studio-range':((span-8)/10*100)+'%'}} onChange={e=>{setSpan(Number(e.target.value));setApplied(false);}}/><span className="studio-range-limits"><span>8 cm</span><span>18 cm</span></span></label><ChoiceCard className="aw-toggle" title={support?'Centre support added':'Add a centre support'} description={support?'The model now includes a middle support.':'Compare the design with a middle support.'} icon="support" selected={support} onClick={()=>{setSupport(!support);setApplied(false);}}/><div className="studio-consider"><StudioIcon name="bridge"/><div><strong>Design preview</strong><p>{span} cm span, {support?'with a centre support':'without a centre support'}. A physical test is still needed.</p></div></div></>}
+  {scenario===2&&<><div className="aw-options" role="group" aria-label="Sorting station location">{[['Near the entrance','Easy to locate on arrival.','entrance'],['Beside the stalls','Closer to the activities.','stalls']].map(([label,description,icon],i)=><ChoiceCard key={label} title={label} description={description} icon={icon} selected={location===i} onClick={()=>{setLocation(i);setApplied(false);}}/>)}</div><div className="studio-consider"><StudioIcon name="idea"/><div><strong>Consider this</strong><p>{location?'Can visitors easily find the sorting station beside the stalls?':'Could the sorting queue block the entrance?'}</p></div></div></>}
+  <div className={'aw-feedback'+(feedback?' studio-feedback-open':'')}>{!feedback?<button className="aw-feedback-invite" onClick={()=>setFeedback(true)} aria-expanded="false"><span>Invite a teammate’s question</span><StudioIcon name="arrow"/></button>:<div className="studio-peer-response"><span className="aw-kicker">A teammate might ask</span><p>{data.question}</p><button onClick={()=>setApplied(true)} disabled={applied}>{applied?<><StudioIcon name="check"/>Feedback included</>:<>{data.action}<StudioIcon name="arrow"/></>}</button></div>}</div>
+ </div><figure className="aw-canvas"><div className="aw-canvas-bar"><span>{['Shared project notebook','Paper bridge studio','Live project board'][scenario]}</span><span className="studio-live"><i/>{applied?'Revised':'Interactive'}</span></div>{scenario===1?<BridgeSketch span={span} support={support} noted={applied}/>:<FairSketch participation={scenario===0} location={scenario===2?location:1} marked={applied} caption={scenario===0?caption:'A route visitors can follow'} explain={scenario===0&&mode==='explain'}/>}{(scenario!==2||applied)&&<figcaption aria-live="polite">{applied?data.result:scenario===1?'Design preview only. Test the paper model to learn how it behaves.':scenario===0?'Your words update the project notebook as you type.':'Compare the route, then invite a teammate’s question.'}</figcaption>}</figure></div>;
+}
+export default function AboutWorkshop(){const [scenario,setScenario]=useState(0),[reset,setReset]=useState(0),sectionRef=useRef(null);useStudioAlignment(sectionRef);return <section ref={sectionRef} className="shell aw-section studio-section" aria-labelledby="classroom-workshop-title"><div className="aw-heading"><h2 id="classroom-workshop-title">Learning Through Everyday Decisions.</h2><p>Explore how participation, feedback and collaboration shape learning.</p></div><div className="aw-tabs" role="group" aria-label="Choose a classroom challenge">{scenarios.map(({label},i)=><button key={label} aria-pressed={scenario===i} onClick={()=>setScenario(i)}><span className="aw-tab-indicator"><StudioIcon name={['people','bridge','route'][i]}/></span>{label}</button>)}</div><Workshop key={scenario+'-'+reset} scenario={scenario}/><div className="aw-footnote"><div><button onClick={()=>setReset(n=>n+1)}><StudioIcon name="reset"/>Reset activity</button><Link to="/learning-areas">Explore the skill labs <StudioIcon name="arrow"/></Link></div></div></section>;}

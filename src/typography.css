@@ -1,0 +1,55 @@
+/* Typography only. Original layouts, imagery, colors and effects are untouched.
+   Values were extracted from the latest About page before snapshot restoration.
+   Card and activity heading sizes retain their original component-specific scale. */
+@layer skillnxt-typography {
+  body, .site-refined, header.site-header, .home-footer {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+  }
+
+  /* Display type is reserved for the primary marketing-page heading. */
+  .future-home .future-hero h1,
+  .nx-page:not(.nx-challenge) h1 {
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-weight: 400 !important;
+    letter-spacing: -.035em !important;
+    line-height: 1.12 !important;
+  }
+
+  /* Section titles use the reference hierarchy. Cards and activity UI retain
+     their original weights, sizes and leading to preserve their composition. */
+  .future-section-title h2,
+  .nx-section-title h2,
+  .brand-section-heading h2 {
+    font-size: clamp(1.6rem, 2.3vw, 2.1rem) !important;
+    letter-spacing: -.025em !important;
+    line-height: 1.25 !important;
+  }
+  .future-section-title h2 { font-weight: 600 !important; }
+  .nx-section-title h2,
+  .brand-section-heading h2 { font-weight: 720 !important; }
+  .brand-principles article h3 {
+    font-size: 1.1rem !important;
+    font-weight: 720 !important;
+    letter-spacing: -.025em !important;
+    line-height: 1.4 !important;
+  }
+
+  .brand-about-hero .brand-lede,
+  .brand-about-hero > div > p:not(.nx-label),
+  .brand-principles article p,
+  .brand-purpose-grid p:not(.nx-label) {
+    font-weight: 400 !important;
+    line-height: 1.65 !important;
+  }
+  .nx-page .nx-label {
+    font-weight: 600 !important;
+    letter-spacing: .095em !important;
+  }
+
+  @media (max-width: 600px) {
+    .future-home .future-hero h1,
+    .nx-page:not(.nx-challenge) h1 {
+      line-height: 1.15 !important;
+    }
+  }
+}

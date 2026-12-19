@@ -11,5 +11,6 @@ function PartnerMark({kind}){
 }
 
 export default function HomePartners(){
- return <section className="home-partners" aria-labelledby="home-partners-title"><div className="home-partners-board"><div className="home-partners-heading"><h2 id="home-partners-title">Our Trusted Partners</h2></div><div className="home-partners-marquee" tabIndex={0} role="region" aria-label="Sample partner logos; moving showcase"><div className="home-partners-track">{[0,1].map(copy=><ul className="home-partners-logos" key={copy} aria-label={copy===0?'Demonstration partner marks':undefined} aria-hidden={copy===1?true:undefined}>{samples.map(sample=><li key={sample.name} className="home-partner"><PartnerMark kind={sample.kind}/><span>{sample.name}</span></li>)}</ul>)}</div></div></div></section>;
+ if(!import.meta.env.DEV)return null;
+ return <section className="home-partners" aria-labelledby="home-partners-title"><div className="home-partners-board"><div className="home-partners-heading"><h2 id="home-partners-title">Partner showcase preview</h2></div><div className="home-partners-marquee" tabIndex={0} role="region" aria-label="Sample partner logos; moving showcase"><div className="home-partners-track">{[0,1].map(copy=><ul className="home-partners-logos" key={copy} aria-label={copy===0?'Demonstration partner marks':undefined} aria-hidden={copy===1?true:undefined}>{samples.map(sample=><li key={sample.name} className="home-partner"><PartnerMark kind={sample.kind}/><span>{sample.name}</span></li>)}</ul>)}</div></div></div></section>;
 }

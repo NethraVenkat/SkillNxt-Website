@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import './interactive.css';
 import './motion.css';
 import { useInView } from './useReveal';
-import { areas, areaCopy } from './content';
 import { Stack } from './Pages';
+import Icon from './Icon';
 
 /* Hero line that types itself out. Screen readers get the whole sentence at once;
    visitors who prefer reduced motion see it fully, straight away. */
@@ -17,13 +17,13 @@ export function TypeLine({ text, delay = 650, speed = 34 }) {
 }
 
 /* Skills strip: each card flips to show what a child actually does */
-export function FlipCard({ icon, title, front, back }) {
+export function FlipCard({ icon, title, front, back, visual=0 }) {
   const [flipped, setFlipped] = useState(false);
-  return <button type="button" className={'flip-card' + (flipped ? ' is-flipped' : '')} aria-pressed={flipped}
+  return <button type="button" className={'flip-card capability-' + visual + (flipped ? ' is-flipped' : '')} aria-pressed={flipped}
     onClick={() => setFlipped(!flipped)} aria-label={title + '. ' + (flipped ? back : front) + ' Tap to flip.'}>
     <span className="flip-inner" aria-hidden="true">
-      <span className="flip-face flip-front"><span className="flip-icon">{icon}</span><span className="flip-body"><strong>{title}</strong><small>{front}</small></span><i className="flip-cue">See it in action ↻</i></span>
-      <span className="flip-face flip-back"><em>What your child does</em><small>{back}</small></span>
+      <span className="flip-face flip-front"><span className="cap-art-scene"><span className="flip-icon"><span className="cap-icon-side">{icon}</span><span className="cap-icon-front">{icon}</span></span></span><span className="flip-body"><strong>{title}</strong><small>{front}</small></span><i className="flip-cue">Explore an activity <span>↗</span></i></span>
+      <span className="flip-face flip-back"><em>What your child does</em><small>{back}</small><span className="flip-return" aria-hidden="true">Back to capability <span>↶</span></span></span>
     </span>
   </button>;
 }
@@ -68,7 +68,7 @@ export function ApproachStepper({ steps }) {
           <button type="button" className="button outline" disabled={k === 0} tabIndex={i === k ? 0 : -1} onClick={() => setI(k - 1)}>← Previous</button>
           {k < steps.length - 1
             ? <button type="button" className="button" tabIndex={i === k ? 0 : -1} onClick={() => setI(k + 1)}>Next: {steps[k + 1][0]} →</button>
-            : <Link className="button" tabIndex={i === k ? 0 : -1} to="/challenge">Try the full School Fair Challenge →</Link>}
+            : null}
         </div>
       </div>)}</Stack>
     </div>
@@ -152,28 +152,6 @@ export function FaqFilter({ items }) {
 export function BackToTop() {
   const up = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return <button type="button" className="back-to-top" onClick={up} aria-label="Back to top"><span aria-hidden="true">↑</span></button>;
-}
-
-/* Footer: the six skill areas as glowing icons. Hover or focus one to see its promise;
-   click to open the area. */
-const shortNames = ['Coding & AI', 'Robotics', 'Communication', 'Money', 'Business', 'Life skills'];
-export function FooterSkills() {
-  const [i, setI] = useState(1);
-  const [slug, title] = areas[i];
-  return <div className="footer-skills">
-    <ul className="footer-skill-row">
-      {areas.map(([s, t], k) => <li key={s}>
-        <Link to={'/learning-areas/' + s} className={'footer-skill' + (i === k ? ' is-on' : '')}
-          onMouseEnter={() => setI(k)} onFocus={() => setI(k)} aria-label={t + ': ' + areaCopy[k][0]}>
-          <span className="footer-skill-icon"><img src={'/future-area-' + k + '.webp'} alt="" width="96" height="96" loading="lazy"/></span>
-          <span className="footer-skill-name">{shortNames[k]}</span>
-        </Link>
-      </li>)}
-    </ul>
-    <p className="footer-skill-caption" aria-hidden="true">
-      <span className="cap-text"><strong className="cap-long">{title}</strong><strong className="cap-short">{shortNames[i]}</strong> “{areaCopy[i][0]}”</span><Link to={'/learning-areas/' + slug} tabIndex={-1}>Explore →</Link>
-    </p>
-  </div>;
 }
 
 /* About: a card that flips to show what the idea looks like in practice.

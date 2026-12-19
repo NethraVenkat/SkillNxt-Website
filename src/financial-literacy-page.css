@@ -1,0 +1,28 @@
+.finance-page .fn-products{display:grid;gap:10px;margin-block:16px}
+.finance-page .fn-product{display:grid;grid-template-columns:minmax(0,1fr) auto 56px;gap:12px;align-items:center;padding:12px;border:1px solid var(--future-border);border-radius:10px;background:var(--future-bg)}
+.finance-page .fn-product label{font-size:15px;font-weight:500}.finance-page .fn-product small{display:block;font-size:12px;color:var(--future-muted);margin-top:5px}
+.finance-page .fn-product output{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.finance-page .fn-quantity{display:flex;align-items:center;gap:2px}
+.finance-page .fn-quantity :is(button,input){width:30px;height:34px;padding:0;text-align:center;border:1px solid var(--future-border);border-radius:6px;background:var(--future-bg);color:var(--future-ink);font:500 15px 'Segoe UI',sans-serif}
+.finance-page .fn-quantity button{cursor:pointer;color:var(--future-accent)}.finance-page .fn-quantity button:disabled{opacity:.35;cursor:default}.finance-page .fn-quantity input{width:32px}
+.finance-page .rb-actions .rb-reset{padding-left:0}
+.finance-page .fn-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}.finance-page .fn-totals dd{font-variant-numeric:tabular-nums}
+.finance-page .fn-summary progress{display:block;width:100%;height:7px;margin:14px 0;appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--future-border)}
+.finance-page .fn-summary progress::-webkit-progress-bar{background:var(--future-border)}.finance-page .fn-summary progress::-webkit-progress-value{background:var(--future-accent);border-radius:8px}.finance-page .fn-summary progress::-moz-progress-bar{background:var(--future-accent)}
+.finance-page .fn-status{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--future-accent)}.finance-page .fn-status strong{font-size:16px}.finance-page .fn-status span{font-size:14px}.finance-page [data-status="Over Budget"] .fn-status{color:light-dark(#a23a36,#f2a9a3)}
+@media(max-width:450px){.finance-page .fn-product{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px}.finance-page .fn-product output{grid-column:2}.finance-page .fn-totals{gap:8px}.finance-page .fn-totals dd{font-size:21px}.finance-page .fn-status{align-items:flex-start;flex-direction:column;gap:5px}}
+
+.finance-page .fn-totals :is(dt,dd),.finance-page .fn-status{font-family:Segoe UI,Arial,sans-serif}
+
+/* Hero composition follows the supplied AI detail reference, with financial content. */
+.finance-page .fn-hero-copy{display:grid;gap:16px;align-content:center;min-width:0}
+.finance-page .rb-hero .rb-back{justify-self:start}
+.finance-page .rb-hero .rb-description{margin-block:28px 24px}
+.finance-page .fn-themes{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;list-style:none;padding:0;margin:0 0 26px;color:var(--future-muted)}
+.finance-page .fn-themes li{display:inline-flex;align-items:center;gap:10px;font-size:15px;line-height:1.5}
+.finance-page .fn-themes .site-icon{color:var(--future-accent);width:18px;height:18px}
+.finance-page .fn-hero-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.finance-page .fn-hero-actions>a:not(.button){display:inline-flex;align-items:center;gap:14px;font-size:15px;color:var(--future-accent);text-decoration:none}
+@media(min-width:1100px) and (max-height:800px){.finance-page .rb-hero .rb-back{margin-bottom:24px}.finance-page .rb-hero .rb-description{margin-block:20px}.finance-page .fn-themes{margin-bottom:20px}}
+@media(max-width:1000px){.finance-page .rb-hero .rb-description{margin-block:22px 26px}}
+@media(max-width:600px){.finance-page .fn-hero-copy{gap:20px}.finance-page .fn-hero-actions{gap:18px}}

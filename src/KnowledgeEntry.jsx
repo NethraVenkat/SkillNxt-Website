@@ -1,16 +1,1 @@
-import React, { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import './knowledge.css';
-
-const roles = [
- {id:'learner',title:'Learner',intro:'Choose something to investigate, practise or make.',resources:[['An interactive design challenge','Make a plan, gather a second perspective and consider a revision.','/challenge'],['Explore a practical skill','Try a short exercise in one of the learning areas.','/learning-areas'],['Find your learning stage','Discover the kinds of work students can explore in each grade band.','/programs']]},
- {id:'educator',title:'Educator',intro:'Find a starting point for a purposeful classroom experience.',resources:[['Build a sample session','Choose a grade band and available time for an illustrative classroom trial.','/schools#session-title'],['Look at learning evidence','Explore an example of how observations and student work could be recorded.','/impact'],['Discuss implementation','Share the context and practical priorities at your school.','/contact']]},
- {id:'parent',title:'Parent',intro:'Explore the thinking behind an activity and bring it into conversation.',resources:[['A guide for home','Find ways to encourage confidence, curiosity and thoughtful decisions.','/parents'],['Understanding the program','Read answers about grades, curriculum fit and the scope of learning.','/faq'],['Experiences beyond lessons','Discover the kinds of exposure schools could plan with the program.','/beyond-the-classroom']]}
-];
-
-export default function KnowledgeEntry(){
- const [params,setParams]=useSearchParams();const [query,setQuery]=useState('');
- const selected=roles.find(role=>role.id===params.get('role'))||roles[0];
- const matches=selected.resources.filter(([title,description])=>(title+' '+description).toLowerCase().includes(query.trim().toLowerCase()));
- return <section className="knowledge-entry"><div className="shell knowledge-layout"><figure className="knowledge-object"><img src="/wayfinding-trial.webp" alt="A miniature fair junction representing different paths through the resource library" width="1000" height="1000"/><figcaption><strong>A useful resource.<br/>A new place to start.</strong></figcaption></figure><div className="knowledge-panel"><p className="nx-label">The SkillNxT resource library</p><h1>Find your<br/>next learning tool.</h1><p className="knowledge-intro">{selected.intro}</p><div className="knowledge-roles" role="group" aria-label="Choose your perspective">{roles.map(role=><button type="button" key={role.id} aria-pressed={selected.id===role.id} onClick={()=>{setParams({role:role.id},{replace:true});setQuery('');}}>{role.title}</button>)}</div><label className="knowledge-search">Search {selected.title.toLowerCase()} resources<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Find an activity or topic"/></label><ul className="knowledge-results" aria-live="polite">{matches.map(([title,description,path])=><li key={title}><Link to={path}><strong>{title}</strong><span>{description}</span></Link></li>)}{!matches.length&&<li>No matching resources. Try another topic or switch perspective.</li>}</ul><p className="knowledge-guest">Public resources. No account required.</p></div></div></section>;
-}
+export {default} from './experiences/ResourceLibrary';

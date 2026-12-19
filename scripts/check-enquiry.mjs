@@ -13,7 +13,7 @@ const child = spawn(process.execPath, ['server/index.js'], {
 });
 const stopped = once(child, 'exit');
 const ready = new Promise((resolve, reject) => {
-  const timeout = setTimeout(() => reject(new Error('The server did not start within 10 seconds.')), 10000);
+  const timeout = setTimeout(() => reject(new Error('The server did not start within 30 seconds.')), 30000);
   let output = '';
   child.stdout.on('data', chunk => {
     output += chunk;
@@ -38,7 +38,13 @@ try {
   const home = await fetch(origin + '/');
   assert.equal(home.status, 200);
   assert.match(await home.text(), /<div id="root"><\/div>/);
-  assert.equal((await fetch(origin + '/programs')).status, 200);
+  const programPage=await fetch(origin + '/programs');
+  assert.equal(programPage.status,200);
+  const programHtml=await programPage.text();
+  assert.match(programHtml,/<title>The SkillNxT Program/);
+  assert.ok(programHtml.includes('content="'+origin+'/social-share.png"'));
+  assert.match(await (await fetch(origin+'/impact')).text(),/Student Progress &amp; Sample Portfolio/);
+  assert.equal((await fetch(origin+'/favicon.svg')).status,200);
   const post = body => fetch(origin + '/api/enquiries', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

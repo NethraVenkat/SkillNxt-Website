@@ -2,7 +2,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-const fields = ['id', 'name', 'role', 'school', 'email', 'city', 'grades', 'message'];
+const fields = ['id', 'name', 'role', 'school', 'email', 'city', 'grades', 'message', 'category', 'phone', 'childGrade', 'organisation'];
+const defaults={category:'school',phone:'',childGrade:'',organisation:'',role:'',school:'',city:'',grades:'',message:''};
 
 export function openEnquiries(path) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
@@ -23,19 +24,19 @@ export function openEnquiries(path) {
     );
   `);
 
-  const insert = db.prepare(`
-    INSERT INTO enquiries (id, name, role, school, email, city, grades, message, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(id) DO NOTHING
-  `);
+  // Additive migration keeps existing school records intact.
+  const columns=new Set(db.prepare('PRAGMA table_info(enquiries)').all().map(column=>column.name));
+  for(const key of ['category','phone','childGrade','organisation'])if(!columns.has(key))db.exec(`ALTER TABLE enquiries ADD COLUMN ${key} TEXT NOT NULL DEFAULT '${key==='category'?'school':''}'`);
+  const insert = db.prepare(`INSERT INTO enquiries (${fields.join(', ')}, created_at) VALUES (${fields.map(()=>'?').join(', ')}, ?) ON CONFLICT(id) DO NOTHING`);
   const find = db.prepare('SELECT * FROM enquiries WHERE id = ?');
 
   return {
     save(values) {
-      const result = insert.run(...fields.map(field => values[field]), new Date().toISOString());
+      const record={...defaults,...values};
+      const result = insert.run(...fields.map(field => record[field]), new Date().toISOString());
       if (result.changes === 1) return 'created';
       const prior = find.get(values.id);
-      return fields.every(field => prior?.[field] === values[field]) ? 'duplicate' : 'conflict';
+      return fields.every(field => prior?.[field] === record[field]) ? 'duplicate' : 'conflict';
     },
     close() {
       db.close();

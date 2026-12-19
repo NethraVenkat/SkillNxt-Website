@@ -1,13 +1,15 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { areas, areaCopy } from './content';
 import './pages.css';
+import Icon from './Icon';
+import { trackFaq } from './analytics';
 
 /* Several panels share one grid cell; only the active one is visible. The box is always as tall
    as the tallest panel, so switching never moves anything on the page. */
 export function Stack({ active, children, className = '' }) {
   return <div className={'stack ' + className}>
-    {React.Children.map(children, (child, k) => <div className={'stack-item' + (k === active ? ' is-on' : '')} aria-hidden={k !== active}>{child}</div>)}
+    {React.Children.map(children, (child, k) => <div className={'stack-item' + (k === active ? ' is-on' : '')} aria-hidden={k !== active} inert={k !== active}>{child}</div>)}
   </div>;
 }
 
@@ -71,7 +73,7 @@ export const schoolBenefits = [
   ['🧭', 'Structured program', 'A Career Readiness Program for Grades 3–9, planned by age group.'],
   ['🛠️', 'Hands-on projects', 'Projects, challenges and activities across six skill areas.'],
   ['🎤', 'Showcases', 'Student showcases, presentations and inter-school challenges.'],
-  ['🏭', 'Real-world links', 'Industry interactions and educational visits, where partnerships allow.'],
+  ['industry', 'Real-world links', 'Industry interactions and educational visits, where partnerships allow.'],
   ['📈', 'Visible progress', 'Portfolios, rubrics and reflections that show growth.']
 ];
 export function Shortlist() {
@@ -138,26 +140,30 @@ export function ParentQuiz() {
 
 /* ---------- Beyond: opportunities list with a fixed description panel ---------- */
 const opportunities = [
-  ['🏆', 'Innovation showcases', 'Students present what they built.', 'Projects are shown to an audience, so students practise explaining their thinking and answering questions with confidence.'],
-  ['🤝', 'Inter-school challenges', 'Teams compete, collaborate and learn from others.', 'Working against a brief and a deadline, next to teams from other schools, shows students new ways to solve the same problem.'],
-  ['🎬', 'Project demos', 'Ideas explained to parents, teachers and guests.', 'A short demo turns a classroom project into a real presentation for the people who matter most to students.'],
-  ['🏭', 'Industry interactions', 'Conversations with people who build things for a living.', 'Hearing how real work gets done connects classroom skills to careers, where school partnerships allow.'],
-  ['🚌', 'Educational visits', 'See how the real world works.', 'Visits show students the systems behind everyday life, where school partnerships allow.']
+  ['trophy', 'Innovation showcases', 'Students present what they built.', 'Projects are shown to an audience, so students practise explaining their thinking and answering questions with confidence.'],
+  ['collaborate', 'Inter-school challenges', 'Teams compete, collaborate and learn from others.', 'Working against a brief and a deadline, next to teams from other schools, shows students new ways to solve the same problem.'],
+  ['demo', 'Project demos', 'Ideas explained to parents, teachers and guests.', 'A short demo turns a classroom project into a real presentation for the people who matter most to students.'],
+  ['industry', 'Industry interactions', 'Conversations with people who build things for a living.', 'Hearing how real work gets done connects classroom skills to careers, where school partnerships allow.'],
+  ['visit', 'Educational visits', 'See how the real world works.', 'Visits show students the systems behind everyday life, where school partnerships allow.']
 ];
 export function OpportunityExplorer() {
-  const [i, setI] = useState(0);
+  const [params,setParams]=useSearchParams();
+  const ids=['showcases','challenges','demos','industry','visits'];
+  const requested=ids.indexOf(params.get('experience'));
+  const i=requested<0?0:requested;
+  const setI=k=>setParams({experience:ids[k]},{replace:true,preventScrollReset:true});
   return <div className="opp">
     <ol className="opp-list">
       {opportunities.map(([icon, t, line], k) => <li key={t}>
         <button type="button" className={'opp-item' + (i === k ? ' is-on' : '')} aria-pressed={i === k} onMouseEnter={() => setI(k)} onFocus={() => setI(k)} onClick={() => setI(k)}>
-          <span className="opp-num" aria-hidden="true">0{k + 1}</span><span className="opp-icon" aria-hidden="true">{icon}</span><span className="opp-title">{t}</span>
+          <span className="opp-num" aria-hidden="true">0{k + 1}</span><span className="opp-icon"><Icon name={icon}/></span><span className="opp-title">{t}</span>
         </button>
         <p className="opp-mobile">{line}</p>
       </li>)}
     </ol>
     <Stack active={i} className="opp-panel">
       {opportunities.map(([icon, t, line, more]) => <div key={t}>
-        <span className="opp-big" aria-hidden="true">{icon}</span>
+        <span className="opp-big"><Icon name={icon}/></span>
         <h3>{t}</h3><p className="opp-line">{line}</p><p>{more}</p>
       </div>)}
     </Stack>
@@ -203,23 +209,22 @@ export function ImpactExplorer() {
 export function FaqExplorer({ items }) {
   const [who, setWho] = useState('all');
   const [q, setQ] = useState('');
-  const box = useRef(null);
-  const [minH, setMinH] = useState(0);
-  useLayoutEffect(() => { if (box.current) setMinH(box.current.offsetHeight); }, []);
   const words = q.trim().toLowerCase();
   const shown = items.filter(([question, answer, a]) => (who === 'all' || a === 'all' || a === who) && (!words || (question + ' ' + answer).toLowerCase().includes(words)));
   return <>
     <div className="faq-tools">
-      <label className="faq-search"><span className="sr-only">Search questions</span><span aria-hidden="true">🔍</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search questions, e.g. “coding”"/></label>
+      <label className="faq-search"><span className="sr-only">Search questions</span><Icon name="search"/><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search questions, e.g. “coding”"/></label>
       <div className="faq-chips" role="group" aria-label="Show questions for">
         {[['all', 'All'], ['schools', 'For schools'], ['parents', 'For parents']].map(([k, t]) => <button type="button" key={k} aria-pressed={who === k} onClick={() => setWho(k)}>{t}</button>)}
       </div>
+      <div className="ix-choices" role="group" aria-label="Suggested question topics">{['grades','curriculum','coding','progress'].map(topic=><button type="button" key={topic} aria-pressed={q===topic} onClick={()=>setQ(q===topic?'':topic)}>{topic}</button>)}<button type="button" onClick={()=>{setWho('all');setQ('');}}>Clear filters</button></div>
     </div>
     <p className="faq-count" aria-live="polite">{shown.length} of {items.length} questions</p>
-    <div className="faq-list" ref={box} style={minH ? { minHeight: minH } : undefined}>
-      {shown.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
+    <div className="faq-list">
+      {shown.map(([question, answer],index) => <details key={question} open={index===0} onClick={trackFaq}><summary>{question}</summary><p>{answer}</p></details>)}
       {!shown.length && <p className="faq-none">No matches. <Link to="/contact">Ask us directly →</Link></p>}
     </div>
+    <div className="ix-output"><strong>{who==='schools'?'Ready to explore the practical details?':who==='parents'?'Find a useful next conversation.':'Keep exploring at your own pace.'}</strong><p>{who==='schools'?'Build an illustrative session around your grades and timetable.':who==='parents'?'Try a short activity together and see where their curiosity goes.':'Compare age-appropriate project examples or share a question with the team.'}</p><Link to={who==='schools'?'/schools#partnership':who==='parents'?'/parents#parent-discover':'/programs'}>{who==='schools'?'Open the school planner':who==='parents'?'Try the parent guide':'Explore the program'} →</Link></div>
   </>;
 }
 

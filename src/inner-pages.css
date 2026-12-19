@@ -1,8 +1,4 @@
 /* Route-scoped visual system. Home, About and the shared shell retain their design. */
-.nx-programs .nx-studio{padding-block:1.5rem}
-.nx-programs .nx-studio-art{margin-block:0}
-.nx-programs .nx-studio-art>img{height:clamp(230px,26vw,360px);aspect-ratio:auto;object-fit:cover;object-position:center}
-.nx-programs #grade-studio{padding-top:2rem}
 /* Compact vertical rhythm across the inner pages, independent of Home and About. */
 .nx-page{--nx-section-space:clamp(1.5rem,3vw,2rem)}
 .nx-page .nx-section{padding-block:var(--nx-section-space)}

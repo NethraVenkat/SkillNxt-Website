@@ -1,5 +1,11 @@
 node_modules/
 dist/
 data/
-.env
+.vercel/
+backups/
+skillnxt-final-audit/
+.env*
+!.env.example
+*.sqlite
+*.sqlite-*
 

@@ -1,0 +1,111 @@
+/* Inner routes only. The Home page and shared header/footer are outside .nx-page. */
+.nx-page{--nx-section-space:clamp(20px,2.6vw,36px)}
+.nx-page .shell{width:calc(100% - 48px);max-width:1280px}
+.nx-page .ix-section{margin-block:24px}
+.nx-page .ix-panel{padding:clamp(18px,2.4vw,28px);border-radius:18px}
+.nx-page .ix-grid{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nx-page .ix-artifact{padding:18px;margin-block:14px;border-radius:12px}
+.nx-page .ix-steps{margin:12px 0;gap:6px}
+.nx-page .ix-steps button{padding:10px 12px;min-width:0;font-size:.85rem}
+.nx-page .ix-steps button span{margin-bottom:4px}
+.nx-page .ix-output{margin-block:14px;padding:14px 16px}
+.nx-page .ix-panel h3{font-size:1.35rem;margin-bottom:10px}
+.nx-page .ix-panel>h2{font-size:clamp(1.5rem,2.8vw,2.2rem)}
+.nx-page .ix-caption,.nx-page .ix-note{font-size:.78rem;line-height:1.6}
+.nx-page .ix-choices{margin-block:12px}
+.nx-page .ix-choices button{font-size:.86rem;padding:9px 12px;border-radius:9px}
+.nx-page .ix-field{margin-block:12px;gap:6px;font-size:.86rem}
+.nx-page .ix-field input,.nx-page .ix-field select,.nx-page .ix-field textarea{font-size:.95rem}
+.nx-page .ix-actions{align-items:center;margin-bottom:0}
+.nx-page .ix-panel .button{padding:11px 18px;min-height:44px;font-size:.86rem}
+.nx-page .nx-section-title{max-width:800px;margin-bottom:18px}
+.nx-page .nx-section-title h2{margin-top:6px}
+.nx-page .nx-label{font-size:.73rem;margin-block:0 10px}
+.nx-page .nx-endcap{border-radius:16px;padding:24px;margin-block:20px 28px}
+.nx-page .nx-endcap h2{font-size:clamp(1.6rem,2.8vw,2.3rem);max-width:26ch}
+.nx-page .nx-endcap p{font-size:.95rem}
+.nx-page .brand-about-hero{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:32px;padding-block:24px;align-items:center}
+.nx-page .brand-about-hero>div{min-width:0}
+.nx-page .brand-about-hero h1{font-size:clamp(2.25rem,3.6vw,3.65rem)!important;max-width:22ch;margin-block:10px 18px}
+.nx-page .brand-about-hero .brand-lede{max-width:60ch;font-size:1.05rem;line-height:1.7}
+.nx-page .brand-about-hero>div>p:not(.nx-label){max-width:62ch;line-height:1.65;margin-bottom:16px}
+.nx-page .brand-about-hero figure{margin:0;min-width:0}
+.nx-page .brand-about-hero figure>img{width:100%;height:clamp(280px,29vw,390px);aspect-ratio:auto;object-fit:cover;object-position:center 36%;border-radius:16px}
+.nx-page .brand-about-hero figcaption{margin:10px 0 0;font-size:.75rem;line-height:1.5}
+.nx-page .brand-belief-band>.shell{gap:20px 32px}
+.nx-page .brand-principles{padding-block:28px}
+.nx-page .brand-principles>article{gap:24px;padding-block:18px}
+.nx-page .brand-purpose-grid{gap:18px}
+.nx-page .brand-purpose-grid article{padding:24px}
+.nx-page .nx-studio-grid,.nx-page .nx-school-hero,.nx-page .nx-parent-hero>.shell,.nx-page .nx-area-hero-grid{gap:32px;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.nx-page .nx-studio h1,.nx-page .nx-school-hero h1,.nx-page .nx-parent-hero h1,.nx-page .nx-area-hero h1{font-size:clamp(2.3rem,3.8vw,3.8rem)!important;margin-block:10px 18px}
+.nx-page .nx-studio p,.nx-page .nx-school-hero p:not(.nx-label),.nx-page .nx-parent-hero p{max-width:60ch;line-height:1.65}
+.nx-page .nx-studio-art{margin:0;width:100%;max-width:none}
+.nx-page .nx-studio-art>img{height:300px}
+.nx-page .nx-studio-tags{margin-top:18px;gap:16px}
+.nx-page .nx-grade-tabs{gap:10px;margin-bottom:16px}
+.nx-page .nx-grade-tabs button{padding:16px;min-height:0}
+.nx-page .nx-grade-tabs strong{font-size:1.05rem}
+.nx-page .nx-method-grid{gap:24px;align-items:start}
+.nx-page .nx-method-note{min-height:0;padding:24px}
+.nx-page .nx-method-note blockquote{font-size:1.1rem;margin:16px 0 0}
+.nx-page .nx-school-image{min-height:360px}
+.nx-page .nx-school-image>img{height:100%;border-radius:18px}
+.nx-page .nx-school-plaque{padding:16px 20px;left:20px;bottom:16px;right:20px;box-shadow:none}
+.nx-page .nx-school-plaque strong{font-size:1.4rem;margin:6px 0}
+.nx-page .nx-school-plaque strong br{display:none}
+.nx-page .nx-parent-art{max-width:470px;width:100%;justify-self:end}
+.nx-page .nx-parent-art>img{height:360px;aspect-ratio:auto;width:100%;border-radius:18px;object-position:center}
+.nx-page .nx-parent-discover,.nx-page .nx-lab-grid{gap:32px;align-items:start;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.nx-page .nx-parent-discover h2{font-size:clamp(1.9rem,3vw,2.8rem)}
+.nx-page .nx-parent-promises{gap:24px}
+.nx-page .nx-area-object{border-radius:18px;max-width:360px;max-height:300px;justify-self:end;aspect-ratio:1.2}
+.nx-page .nx-area-object>img{height:78%;width:78%}
+.nx-page .nx-area-object span{font-size:.73rem;bottom:12px}
+.nx-page .nx-detail-steps{margin-block:18px}
+.nx-page .skill-activity{padding:24px;align-self:start}
+.nx-page .nx-area-next>div{gap:14px}
+.nx-page .nx-area-next a{grid-template-columns:1fr;gap:6px;padding:18px}
+.nx-page .nx-area-next h2,.nx-page .nx-area-grades h2{font-size:clamp(1.6rem,2.5vw,2.2rem)}
+.nx-page .nx-beyond-hero{padding-block:32px;min-height:390px}
+.nx-page .nx-beyond-hero h1{font-size:clamp(2.4rem,4vw,3.8rem)!important}
+.nx-page .nx-beyond-intro{grid-template-columns:52px 1fr 1fr;gap:24px}
+.nx-page .nx-beyond-intro>span{font-size:2.8rem}
+.nx-page .nx-beyond-intro h2{font-size:clamp(1.6rem,2.4vw,2.2rem)}
+.nx-page .opp{gap:24px;align-items:start}
+.nx-page .opp .opp-panel{min-height:0;padding:24px}
+.nx-page .opp .opp-big{margin-bottom:12px}
+.nx-page .opp .opp-big .site-icon{width:36px;height:36px}
+.nx-page .opp-item{padding-block:14px}
+.nx-page .stack{min-height:0}
+.nx-page .stack-item:not(.is-on){display:none}
+.nx-page .stack-item.is-on{grid-area:auto}
+.nx-page .impact-review-hero{gap:32px;align-items:start;padding-block:24px}
+.nx-page .impact-review-hero h1{font-size:clamp(2.3rem,3.8vw,3.65rem)!important}
+.nx-page .impact-review-note{padding:24px}
+.nx-page .impact-review-note h2{font-size:1.8rem}
+.nx-page .impact-review-portfolio{padding-block:18px}
+.nx-page .nx-faq-layout{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:32px}
+.nx-page .faq-symbol{display:none}
+.nx-page .nx-faq-layout aside h2{font-size:1.7rem}
+.nx-page .faq-list{min-height:0!important}
+.nx-page .nx-contact-grid{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.nx-page .nx-contact-story h1{font-size:clamp(2.2rem,3.3vw,3.1rem)!important}
+.nx-page .nx-contact-next{padding:18px;margin-top:24px}
+.nx-page .nx-contact-next p{font-size:.85rem}
+.nx-page .nx-contact-form{padding:24px}
+.nx-page .nx-contact-form>.ix-panel{padding:0;border:0;border-radius:0}
+.nx-page .nx-contact-form>h2{font-size:1.65rem}
+.nx-page .nx-privacy-heading{max-width:900px;text-align:left}
+.nx-page .nx-privacy-heading p{margin-inline:0}
+.nx-page .nx-privacy-mark{display:none}
+.nx-page .nx-privacy-heading h1{font-size:clamp(2.3rem,3.8vw,3.65rem)!important}
+.nx-page .nx-policy-body{gap:24px}
+.nx-page .nx-policy-body h2{font-size:1.5rem}
+.nx-page .ix-resource-grid h2{font-size:1.25rem}
+.nx-page .ix-resource-grid{gap:16px}
+.nx-page.nx-challenge .fair-layout{gap:24px}
+.nx-page.nx-challenge .fair-controls{padding:24px}
+.nx-page.nx-challenge .fair-display>.ix-panel{margin-top:16px}
+@media(max-width:900px){.nx-page .shell{width:calc(100% - 32px)}.nx-page .brand-about-hero,.nx-page .nx-studio-grid,.nx-page .nx-school-hero,.nx-page .nx-parent-hero>.shell,.nx-page .nx-area-hero-grid{gap:24px}.nx-page .nx-contact-grid{grid-template-columns:1fr 1.2fr;gap:24px}.nx-page .nx-faq-layout{grid-template-columns:1fr}.nx-page .nx-faq-layout aside{order:2}}
+@media(max-width:760px){.nx-page .ix-grid,.nx-page .brand-about-hero,.nx-page .nx-studio-grid,.nx-page .nx-school-hero,.nx-page .nx-parent-hero>.shell,.nx-page .nx-area-hero-grid,.nx-page .nx-parent-discover,.nx-page .nx-lab-grid,.nx-page .nx-contact-grid,.nx-page .impact-review-hero{grid-template-columns:1fr;gap:20px}.nx-page .brand-about-hero h1{font-size:clamp(2rem,7vw,2.8rem)!important;max-width:22ch}.nx-page .brand-about-hero figure>img{height:270px;object-position:center 35%}.nx-page .brand-about-hero{padding-block:20px}.nx-page .nx-studio h1,.nx-page .nx-school-hero h1,.nx-page .nx-parent-hero h1,.nx-page .nx-area-hero h1{font-size:clamp(2rem,7.6vw,3rem)!important}.nx-page .nx-studio-art>img{height:240px}.nx-page .nx-school-image{min-height:310px}.nx-page .nx-parent-art{max-width:none}.nx-page .nx-parent-art>img{height:270px}.nx-page .nx-area-object{justify-self:center;margin:0;width:min(100%,320px)}.nx-page .nx-grade-tabs button{padding:12px 10px}.nx-page .nx-grade-tabs strong{font-size:.85rem}.nx-page .nx-grade-tabs button>span:last-child{display:none}.nx-page .nx-beyond-intro{grid-template-columns:40px 1fr;gap:16px}.nx-page .nx-beyond-intro p{grid-column:1/-1}.nx-page .nx-beyond-hero{min-height:360px}.nx-page .nx-contact-story h1{font-size:2.25rem!important}.nx-page .nx-contact-form{padding:18px}.nx-page .nx-contact-form .ix-grid{grid-template-columns:1fr}.nx-page .nx-endcap{padding:20px}.nx-page .nx-privacy-heading{width:calc(100% - 32px)}.nx-page .ix-steps{flex-wrap:wrap}.nx-page .ix-steps button{flex:1 1 90px}.nx-page .nx-method-grid{gap:18px}.nx-page .nx-method-note{padding:20px}}
