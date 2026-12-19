@@ -1,17 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import './fair.css';
 import FairPremium from './FairPremium';
 import './experiences/experiences.css';
 
 export function ThemeControl() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const previous = localStorage.getItem('skillnxt-theme');
-      if (previous === 'day' || previous === 'night') return previous;
-    } catch {}
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
-  });
+  const [theme, setTheme] = useState('day');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('skillnxt-theme', theme); } catch {}
