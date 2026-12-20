@@ -5,6 +5,8 @@ import {createServer} from 'vite';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 globalThis.window={matchMedia:()=>({matches:false})};
+globalThis.matchMedia=window.matchMedia;
+globalThis.document={hidden:false};
 const server=await createServer({server:{middlewareMode:true},appType:'custom',ssr:{noExternal:['react-router','react-router-dom'],resolve:{conditions:['module','import','development']}},plugins:[{name:'page-check-router',resolveId(id){if(id==='virtual:page-check-router')return '\0page-check-router';},load(id){if(id==='\0page-check-router')return "export {MemoryRouter,Routes,Route} from 'react-router-dom';";}}]});
 try{
  const {MemoryRouter,Routes,Route}=await server.ssrLoadModule('virtual:page-check-router');
@@ -29,12 +31,12 @@ try{
   assert.ok(html.includes('path-grade='+grade),'Learning path must use selected grade');
  }
  render('/learning-areas',element(pages.LearningPage));
- const labTitles=['Build a sorting rule.','Change the opening. Test the fit.','Make the next step clear.','Give every rupee a purpose.','Make a useful idea explainable.','A disagreement can open a conversation.'];
+ const labTitles=['See Technology in Action.','Think like an engineer.','Make Every Word Count.','Make Every Rupee Count.','Turn Your Idea Into Reality.','Find a Better Way Forward, Together.'];
  for(const [i,[slug]] of areas.entries())assert.ok(render('/learning-areas/'+slug,element(pages.AreaPage),'/learning-areas/:slug').includes(labTitles[i]));
  render('/schools',element(pages.SchoolsPage));
  const restored=render('/schools?grade=8-9&duration=60&shortlist=0,4',element(pages.SchoolsPage));
- assert.ok(restored.includes('60 minutes'));
- assert.ok(restored.includes('2 priorities'));
+ assert.ok(restored.includes('duration=60'),'School CTA preserves legacy session duration');
+ assert.ok(restored.includes('shortlist=0%2C4'),'School CTA preserves selected priorities');
  const restoredPath=render('/programs?grade=2&focus=plan',element(pages.ProgramsPage));
  assert.ok(restoredPath.includes('focus=plan'));
  assert.ok(restoredPath.includes('List setup and upkeep costs'));
@@ -50,6 +52,7 @@ try{
   if(query.includes('path-grade'))assert.ok(html.includes('Plan &amp; lead'));
   if(query.includes('duration'))assert.ok(html.includes('40 minutes'));
  }
- render('/challenge',React.createElement(FairExperience,{active:true}));
+ // /challenge is retired in the public router; do not assert the legacy fair as a route.
+ render('/challenge',element(pages.MissingPage));
  console.log('Inner page rendering passed: all routes, six labs, three grade bands, resource roles and enquiry contexts.');
-}finally{await server.close();delete globalThis.window;}
+}finally{await server.close();delete globalThis.window;delete globalThis.document;delete globalThis.matchMedia;}

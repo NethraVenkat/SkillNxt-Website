@@ -1,0 +1,9 @@
+# Private/local material is not needed in the deployment upload.
+.git/
+.env*
+node_modules/
+data/
+backups/
+skillnxt-final-audit/
+*.sqlite
+*.sqlite-*

@@ -58,7 +58,7 @@ export default function FutureHome({ ContactForm }) {
             <li><span aria-hidden="true">↗</span>Learning by doing</li>
           </ul>
         </div>
-        <figure className="future-hero-figure"><img className="future-hero-art" src="/future-hero.webp" alt="Illustration of students working together to build a robot" width="1200" height="800" fetchPriority="high"/></figure>
+        <figure className="future-hero-figure"><img className="future-hero-art" src="/future-hero-900.webp" srcSet="/future-hero-420.webp 420w, /future-hero-600.webp 600w, /future-hero-720.webp 720w, /future-hero-900.webp 900w, /future-hero.webp 1440w" sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 1100px) calc(100vw - 48px), 50vw" alt="Illustration of students working together to build a robot" width="1200" height="800" fetchPriority="high"/></figure>
       </div>
     </section>
 

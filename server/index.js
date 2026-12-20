@@ -1,6 +1,7 @@
 import express from 'express';
 import { readFileSync } from 'node:fs';
 import { pageHtml } from './page-html.js';
+import { metadataFor } from '../src/pageMetadata.js';
 import { resolve } from 'node:path';
 import { openEnquiries } from './enquiries.js';
 import { validateEnquiry } from './validation.js';
@@ -9,7 +10,7 @@ const enquiries = openEnquiries(resolve(process.env.SKILLNXT_DB || 'data/enquiri
 const app = express();
 app.disable('x-powered-by');
 app.use((_req,res,next)=>{
- res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"});
+ res.set({'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"});
  next();
 });
 app.use('/api', express.json({limit:'12kb'}));
@@ -31,11 +32,13 @@ app.post('/api/enquiries',(req,res)=>{
 });
 app.use('/api',(_req,res)=>res.status(404).json({message:'Endpoint not found.'}));
 const publicDirectory=resolve(process.env.SKILLNXT_PUBLIC_DIR || 'dist');
-app.use(express.static(publicDirectory,{index:false}));
+// Asset directories share names with public routes; do not redirect pages to them.
+app.use(express.static(publicDirectory,{index:false,redirect:false}));
 const pageTemplate=readFileSync(resolve(publicDirectory,'index.html'),'utf8');
 app.get(/.*/,(req,res)=>{
  const origin=process.env.SITE_URL || req.protocol+'://'+req.get('host');
- res.type('html').send(pageHtml(pageTemplate,req.path,origin));
+ const status=metadataFor(req.path)[0]==='Page Not Found | SkillNxT'?404:200;
+ res.status(status).type('html').send(pageHtml(pageTemplate,req.path,origin));
 });
 app.use((err,_req,res,_next)=>{
  const status=[400,413].includes(err.status)?err.status:500;

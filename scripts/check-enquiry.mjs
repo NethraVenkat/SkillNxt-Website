@@ -44,6 +44,12 @@ try {
   assert.match(programHtml,/<title>The SkillNxT Program/);
   assert.ok(programHtml.includes('content="'+origin+'/social-share.png"'));
   assert.match(await (await fetch(origin+'/impact')).text(),/Student Progress &amp; Sample Portfolio/);
+  for(const route of ['/schools','/parents','/impact']){
+    const response=await fetch(origin+route,{redirect:'manual'});
+    assert.equal(response.status,200,route+' must not redirect to an asset directory');
+    assert.doesNotMatch(await response.text(),/<title>Page Not Found/);
+  }
+  for(const route of ['/challenge','/unknown-release-check'])assert.equal((await fetch(origin+route)).status,404);
   assert.equal((await fetch(origin+'/favicon.svg')).status,200);
   const post = body => fetch(origin + '/api/enquiries', {
     method: 'POST',

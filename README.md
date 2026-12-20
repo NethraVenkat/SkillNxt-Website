@@ -1,13 +1,13 @@
 # SkillNxT
 
-School partnership website for the SkillNxT Career Readiness Program. The public pages use React and Vite. Express handles enquiries and stores them in SQLite on the server.
+School partnership website for the SkillNxT Career Readiness Program. The public pages use React and Vite. Production enquiries use Vercel Functions, Supabase PostgreSQL, Cloudflare Turnstile and a durable Resend notification outbox. Express/SQLite remains an isolated local development option.
 
 ## Run locally
 
 Use Node.js 24 or newer.
 
-1. Place the original SkillNxT artwork in `public/skillnxt-logo.png` if it is absent.
-2. Run `npm install`.
+1. Use the included approved artwork and responsive delivery variants in `public`.
+2. Run `npm ci`.
 3. Run `npm test` for the enquiry validation tests.
 4. Run `npm run build`, then `npm start`.
 5. Open `http://localhost:3000` and submit a test school enquiry.
@@ -18,11 +18,16 @@ After building, run `node scripts/check-enquiry.mjs` to verify the served pages 
 
 ## Vercel deployment status
 
-The Vercel project uses the Vite build (`npm run build`, output `dist`) and `vercel.json` rewrites so React Router routes load directly and refresh correctly. Set the project Node.js version to 24.x to match `engines.node`.
+Before any GitHub push, review [PREPUSH-AUDIT.md](PREPUSH-AUDIT.md) and the
+[staging environment checklist](STAGING-ENVIRONMENT.md). Pushes may automatically
+deploy through Vercel; use an approved staging branch/workflow and preserve the
+separate production approval gate. Do not put provider credentials in Git.
 
-**The enquiry API is not ready for Vercel production.** It currently runs in `server/index.js` and writes to a local SQLite file. Vercel Functions do not provide persistent local storage, so do not deploy this version as the production enquiry service. Before enabling public submissions, move the endpoint to a Vercel Function and connect it to an approved hosted database, then configure its required environment variables and test the deployed endpoint. The frontend build can deploy, but enquiry submissions will not be stored by the current server implementation.
+The Vercel project uses the Vite build (`npm run build`, output `dist`), per-route HTML and clean URLs. Set the project Node.js version to 24.x. The static catch-all rewrite has been removed so API Functions and genuine unknown-route 404 responses can work.
 
-The current Express server also injects route-specific title, description and social-preview metadata into the initial HTML. The static Vercel rewrite serves the shared `index.html` first, so crawlers that do not run the app will see only the shared metadata. Add Vercel-compatible per-route metadata handling if route-specific search/social previews are required.
+**Live submissions and emails are disabled by default.** Follow [DEPLOYMENT.md](DEPLOYMENT.md) for provider account creation, migration, exact environment variables, authorisation gates, preview verification, notification retries and rollback. No production deployment or real email has been performed. Owner approval and hosted provider verification remain required.
+
+The build emits route-specific titles, descriptions, canonical URLs and social-preview metadata in HTML for all 18 routes, plus robots, sitemap and a custom 404 document. React renders page content. Resource Library remains reachable at `/login` and unlisted in navigation/sitemap; Privacy stays in footer navigation.
 
 ## Operations
 
@@ -40,7 +45,7 @@ The partner marquee is a development-only layout preview. Production hides its s
 
 ## Inner-page learning experiences
 
-The reusable components in `src/experiences` power the inner pages. Home, navigation and footer retain their existing presentation. Programs links pass a validated grade and learning focus to the guided contact form; the school planner passes grade, duration and selected priorities. The contact review shows included context before submission and retains entered values on an API error. The compact Home form remains separate.
+The reusable components in `src/experiences` power the inner pages. Home, navigation and footer retain their existing presentation. Programs links pass a validated grade and learning focus to Contact. School CTA links preserve legacy grade, duration and priority parameters. Contact has School, Parent and Other enquiry tabs, shows included context and retains entered values on API errors. The compact Home school form remains separate. Both use the same production endpoint and a fresh Turnstile check for each retry.
 
 Practice choices are in-memory page state. No parent-guide answers or lab inputs are submitted. Prices, project records, classroom scenarios and diagrams are labelled illustrative. The existing sourced achiever stories remain on Programs only. Resource previews use a native modal dialog with Escape support; the worksheet can be printed through the browser. Map motion respects reduced-motion preferences.
 

@@ -192,3 +192,20 @@ html:has(.area-corrected){scroll-padding-top:calc(var(--site-header-height,77px)
 
 .site-refined .brand-about .aw-section.studio-section .studio-span{gap:6px;padding:8px 12px}
 .site-refined .brand-about .aw-section.studio-section .lab-scenario-1 .studio-consider{padding-block:8px}
+[data-theme="night"] .robotics-page :is(.rb-measures,.fn-totals) dd,
+[data-theme="night"] .programs-premium .lp-picture h3 {
+ color:var(--future-ink);
+}
+@media(max-width:350px){
+ .entrepreneurship-page .ai-hero-copy{min-width:0}
+ .entrepreneurship-page .en-preview-bottom{flex-wrap:wrap}
+}
+@layer skillnxt-typography{
+ @media(max-width:350px){
+  .site-refined .entrepreneurship-page .ai-hero h1{font-size:36px!important}
+ }
+}
+
+/* Spam field stays outside the approved form layout and accessibility tree. */
+.enquiry-honeypot { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); pointer-events:none; }
+.enquiry-security:empty { display:none; }

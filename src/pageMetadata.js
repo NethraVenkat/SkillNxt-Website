@@ -16,9 +16,8 @@ const pages = {
 };
 
 export function metadataFor(path) {
- // React Router accepts this Programs alias; metadata must resolve it identically.
- if(path==='/programs/')path='/programs';
- if(path==='/contact/')path='/contact';
+ // React Router accepts trailing slashes on every public route.
+ if(path!=='/')path=path.replace(/\/+$/,'');
  const area=areas.find(([slug])=>path==='/learning-areas/'+slug);
  return area?[area[1]+' | SkillNxT','Discover '+area[1].toLowerCase()+' through an age-appropriate explanation and a short, practical activity.']:pages[path]||['Page Not Found | SkillNxT','Find your next destination in the SkillNxT learning program.'];
 }
