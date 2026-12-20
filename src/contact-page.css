@@ -70,3 +70,21 @@
 @media(max-width:1100px){.contact-experience .ct-direct{grid-template-columns:1fr;gap:14px}}
 @media(max-width:1000px){.contact-experience .ct-left{display:contents}.contact-experience .ct-left>.ct-intro{grid-column:1;grid-row:1}.contact-experience .ct-form-surface{grid-column:1;grid-row:2}.contact-experience .ct-left>.ct-direct{grid-column:1;grid-row:3;grid-template-columns:1fr 1.3fr}.contact-experience .ct-layout{grid-template-rows:auto auto auto;align-items:start}.contact-experience .ct-field textarea{height:auto;min-height:90px}}
 @media(max-width:600px){.contact-experience .ct-left>.ct-direct{grid-template-columns:1fr}.contact-experience .ct-actions .ct-submit{width:100%}}
+
+/* Enquiry completion: scoped to the verified contact success branch. */
+.contact-experience .ct-success{padding:clamp(8px,1.6vw,24px);max-width:620px;margin-inline:auto;animation:ct-enter .3s ease-out}
+.contact-experience .ct-success-icon{width:72px;height:72px;box-sizing:border-box;padding:19px;margin-bottom:24px;border:1px solid var(--ct-line);animation:ct-confirm .38s ease-out both}
+.contact-experience .ct-success-icon svg{width:32px;height:32px}
+.contact-experience .ct-success .ct-success-label{font:600 11px/1.6 'Segoe UI',Arial,sans-serif;letter-spacing:.12em;color:var(--ct-accent);margin:0 0 14px}
+.contact-experience .ct-success h2{max-width:19ch;text-wrap:balance;scroll-margin-block:110px}
+.contact-experience .ct-success h2:focus{outline:none}
+.contact-experience .ct-success .ct-success-recorded{font-size:16px;font-weight:600;line-height:1.6;color:var(--ct-ink);margin:22px 0 8px}
+.contact-experience .ct-success .ct-success-reassurance{font-size:16px;line-height:1.7;margin:0;max-width:48ch}
+.contact-experience .ct-success-next{border-top:1px solid var(--ct-line);margin-top:26px;padding-top:22px}
+.contact-experience .ct-success-next h3{font:600 16px/1.5 'Segoe UI',Arial,sans-serif;margin:0 0 8px;color:var(--ct-ink)}
+.contact-experience .ct-success-next p{font-size:15px;line-height:1.75;margin:0;max-width:49ch}
+.contact-experience .ct-success-actions{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:28px}
+.contact-experience .ct-success-actions .button{min-height:48px;box-sizing:border-box;justify-content:center}
+.contact-experience .ct-success-actions .ct-home-link{margin:0;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+@keyframes ct-confirm{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(max-width:600px){.contact-experience .ct-success{padding:8px 0}.contact-experience .ct-success-icon{width:64px;height:64px;padding:15px;margin-bottom:20px}.contact-experience .ct-success-actions{align-items:stretch;flex-direction:column;gap:8px}.contact-experience .ct-success-actions .ct-home-link{justify-content:center}.contact-experience .ct-success-next{margin-top:22px;padding-top:20px}}
