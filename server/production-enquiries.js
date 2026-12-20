@@ -15,7 +15,13 @@ export function createEnquiryHandler({ env = process.env, fetchImpl = fetch, rpc
     if (!req.headers.origin || !allowed.includes(req.headers.origin)) return reply(403, 'Open the contact form on the SkillNxT website.');
     if (!(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return reply(415, 'Send JSON enquiry details.');
     try {
-      let body = req.body;
+      let body;
+      try { body = req.body; } catch (error) {
+        // Vercel lazily parses JSON and throws this specific parser error.
+        // Other getter failures must retain the infrastructure-error response.
+        if (error?.statusCode === 400 && error?.message === 'Invalid JSON') return reply(400, 'The request was invalid.');
+        throw error;
+      }
       if (Buffer.isBuffer(body)) body = body.toString('utf8');
       if (typeof body === 'string') { if (Buffer.byteLength(body) > 12288) return reply(413, 'The enquiry is too large.'); try { body = JSON.parse(body); } catch { return reply(400, 'The request was invalid.'); } }
       if (!body || Array.isArray(body) || typeof body !== 'object') return reply(400, 'The request was invalid.');

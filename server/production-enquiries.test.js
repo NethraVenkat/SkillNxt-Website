@@ -7,11 +7,14 @@ import { supabaseRpc } from './supabase.js';
 
 const env = { ENQUIRIES_ENABLED: 'true', SITE_URL: 'https://www.skillnxt.in', SUPABASE_URL: 'https://test.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only', ENQUIRY_RATE_SALT: 'test-only', TURNSTILE_SECRET_KEY: 'test-only', TURNSTILE_HOSTNAMES: 'www.skillnxt.in' };
 const body = category => ({ id: randomUUID(), category, name: 'QA Example', email: 'qa@example.org', phone: '+91 9876543210', city: 'Example', role: 'Principal', school: 'Example', grades: 'all', childGrade: '6', message: 'Test enquiry', turnstileToken: 'test-only' });
-async function request({ configuration = {}, payload = body('school'), method = 'POST', headers = {}, state = 'created', rate = true, verification = {}, rpcError = false } = {}) {
+async function request({ configuration = {}, payload = body('school'), method = 'POST', headers = {}, state = 'created', rate = true, verification = {}, rpcError = false, bodyError, rpcFailureAt, fetchError } = {}) {
   const calls = [], response = { headers: {}, setHeader(k,v) { this.headers[k]=v; }, status(code) { this.code=code;return this; }, json(data) { this.data=data;return this; } };
-  const rpc = async (name,args) => { calls.push({name,args});if(rpcError)throw Error('database failed');return name === 'consume_enquiry_rate' ? rate : state; };
-  await createEnquiryHandler({ env: {...env,...configuration}, rpc, fetchImpl: async () => ({ok:true,json:async()=>({success:true,action:'enquiry',hostname:'www.skillnxt.in',...verification})}) })({method,body:payload,headers:{origin:env.SITE_URL,'content-type':'application/json','x-vercel-forwarded-for':'192.0.2.1',...headers}},response);
-  return {...response,calls};
+  let providerCalls = 0;
+  const rpc = async (name,args) => { calls.push({name,args});if(rpcError || name === rpcFailureAt)throw Error('database failed');return name === 'consume_enquiry_rate' ? rate : state; };
+  const req = {method,body:payload,headers:{origin:env.SITE_URL,'content-type':'application/json','x-vercel-forwarded-for':'192.0.2.1',...headers}};
+  if (bodyError) Object.defineProperty(req, 'body', { get() { throw bodyError; } });
+  await createEnquiryHandler({ env: {...env,...configuration}, rpc, fetchImpl: async () => { providerCalls++;if(fetchError)throw fetchError;return {ok:true,json:async()=>({success:true,action:'enquiry',hostname:'www.skillnxt.in',...verification})}; } })(req,response);
+  return {...response,calls,providerCalls};
 }
 for (const category of ['school','parent','other']) test('production handler persists '+category+' and returns the stored reference',async()=>{
   const payload=body(category),result=await request({payload});assert.equal(result.code,201);assert.equal(result.data.id,payload.id);const saved=result.calls.find(c=>c.name==='store_enquiry').args.p_details;assert.equal(saved.category,category);assert.equal(saved.turnstileToken,undefined);
@@ -26,6 +29,67 @@ test('rejects wrong origin, missing origin, media type, malformed JSON and overs
   assert.equal((await request({headers:{'content-type':'text/plain'}})).code,415);
   assert.equal((await request({payload:'{'})).code,400);
   assert.equal((await request({payload:JSON.stringify({message:'x'.repeat(13000)})})).code,413);
+});
+test('Vercel lazy malformed JSON getter returns 400 before RPC or provider calls',async()=>{
+  const bodyError = Object.assign(new Error('Invalid JSON'), { statusCode: 400 });
+  const r = await request({bodyError});
+  assert.equal(r.code,400);
+  assert.deepEqual(r.data,{message:'The request was invalid.'});
+  assert.deepEqual(r.calls,[]);
+  assert.equal(r.providerCalls,0);
+  assert.equal(r.headers['Cache-Control'],'no-store');
+});
+test('raw malformed JSON strings and buffers return 400 without external calls',async()=>{
+  for(const payload of ['{',Buffer.from('{')]){
+    const r = await request({payload});
+    assert.equal(r.code,400);
+    assert.deepEqual(r.data,{message:'The request was invalid.'});
+    assert.deepEqual(r.calls,[]);
+    assert.equal(r.providerCalls,0);
+  }
+});
+test('oversized valid JSON strings and parsed objects remain 413 without external calls',async()=>{
+  const oversized={message:'x'.repeat(13000)};
+  for(const payload of [JSON.stringify(oversized),oversized]){
+    const r=await request({payload});
+    assert.equal(r.code,413);
+    assert.deepEqual(r.data,{message:'The enquiry is too large.'});
+    assert.deepEqual(r.calls,[]);
+    assert.equal(r.providerCalls,0);
+  }
+});
+test('unexpected body getter errors are not misclassified as malformed JSON',async()=>{
+  for(const bodyError of [new Error('infrastructure failed'),new TypeError('Unexpected getter failure'),new SyntaxError('Unrelated syntax failure'),Object.assign(new Error('Invalid JSON'),{statusCode:503}),Object.assign(new Error('Different bad request'),{statusCode:400})]){
+    const r=await request({bodyError});
+    assert.equal(r.code,503);
+    assert.deepEqual(r.data,{message:'We could not record your enquiry. Your details are still here. Please try again.'});
+    assert.deepEqual(r.calls,[]);
+    assert.equal(r.providerCalls,0);
+  }
+});
+test('storage failure after successful verification remains 503',async()=>{
+  const r=await request({rpcFailureAt:'store_enquiry'});
+  assert.equal(r.code,503);
+  assert.deepEqual(r.data,{message:'We could not record your enquiry. Your details are still here. Please try again.'});
+  assert.deepEqual(r.calls.map(c=>c.name),['consume_enquiry_rate','store_enquiry']);
+  assert.equal(r.providerCalls,1);
+});
+test('provider failure including parser-shaped errors remains 503',async()=>{
+  for(const fetchError of [new Error('provider unavailable'),Object.assign(new Error('Invalid JSON'),{statusCode:400})]){
+    const r=await request({fetchError});
+    assert.equal(r.code,503);
+    assert.equal(r.providerCalls,1);
+    assert.deepEqual(r.calls.map(c=>c.name),['consume_enquiry_rate']);
+  }
+});
+test('security gates reject requests before accessing the lazy body getter',async()=>{
+  const bodyError=Object.assign(new Error('Invalid JSON'),{statusCode:400});
+  for(const [options,expected] of [[{method:'GET'},405],[{configuration:{ENQUIRIES_ENABLED:'false'}},503],[{headers:{origin:'https://other.invalid'}},403],[{headers:{'content-type':'text/plain'}},415]]){
+    const r=await request({...options,bodyError});
+    assert.equal(r.code,expected);
+    assert.deepEqual(r.calls,[]);
+    assert.equal(r.providerCalls,0);
+  }
 });
 test('server validation, honeypot and all Turnstile checks prevent writes',async()=>{
   for(const options of [{payload:{...body('parent'),childGrade:'2'}},{payload:{...body('school'),website:'bot'}},{payload:{...body('other'),turnstileToken:''}},{verification:{success:false}},{verification:{hostname:'other.invalid'}},{verification:{action:'other'}}]){const r=await request(options);assert.equal(r.code,422);assert.ok(!r.calls.some(c=>c.name==='store_enquiry'));}
