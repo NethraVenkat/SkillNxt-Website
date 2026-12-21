@@ -84,9 +84,9 @@
         [IO.File]::WriteAllText($operatorEvidenceFile, $operatorValidated, [Text.Encoding]::UTF8)
         Write-Host $operatorValidated
         Write-Host ('Sanitized result saved: ' + $operatorEvidenceFile)
-        if ($operatorResult.result -ne 'PASS' -or $operatorExitCode -ne 0) { Write-Host 'Client stopped. Do not retry automatically.' }
+        if ($operatorResult.result -ne 'PASS' -or $operatorExitCode -ne 0) { throw 'Validated operator result failed.' }
     }
-    catch { Write-Host 'STOP: Operator setup failed. Raw errors suppressed; inspect state before retrying.' }
+    catch { Write-Host 'STOP: Operator setup or result failed. Raw errors suppressed; inspect state before retrying.'; exit 1 }
     finally {
         if ($operatorPointer -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($operatorPointer) }
         if ($operatorSecure) { $operatorSecure.Dispose() }

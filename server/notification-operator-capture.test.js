@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 
 test('actual PowerShell launcher captures and validates child output without exposing raw streams', {skip:process.platform!=='win32'},()=>{
@@ -16,7 +16,9 @@ test('actual PowerShell launcher captures and validates child output without exp
  const evidenceDir=path.join(root,'skillnxt-final-audit');
  for(const scenario of [{stdout:JSON.stringify(evidence),exitCode:0,pass:true},{stdout:JSON.stringify(evidence),exitCode:1,pass:false},{stdout:'RAW-STDOUT-PRIVATE-FIXTURE',exitCode:0,pass:false},{stdout:'',exitCode:0,pass:false},{stdout:JSON.stringify({...evidence,result:'FAIL'}),exitCode:1,pass:false}]){
   fs.writeFileSync(path.join(root,'fixture.json'),JSON.stringify(scenario));const before=fs.existsSync(evidenceDir)?fs.readdirSync(evidenceDir):[];
-  const output=execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',path.join(scripts,'notification-operator.ps1'),'-Mode','probe'],{input:'PROBE\n',env:environment,encoding:'utf8',timeout:30000,windowsHide:true});
+  const run=spawnSync('powershell.exe',['-NoProfile','-ExecutionPolicy','RemoteSigned','-File',path.join(scripts,'notification-operator.ps1'),'-Mode','probe'],{input:'PROBE\n',env:environment,encoding:'utf8',timeout:30000,windowsHide:true});
+  const output=run.stdout+run.stderr;
+  assert.equal(run.status,scenario.pass?0:1);
   assert.ok(!output.includes('RAW-STDERR-PRIVATE-FIXTURE'));assert.ok(!output.includes('RAW-STDOUT-PRIVATE-FIXTURE'));
   const added=fs.existsSync(evidenceDir)?fs.readdirSync(evidenceDir).filter(n=>!before.includes(n)):[];
   if(scenario.pass){assert.equal(added.length,1);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(evidenceDir,added[0]),'utf8').replace(/^\uFEFF/,'')),evidence);}

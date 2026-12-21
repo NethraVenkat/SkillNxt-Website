@@ -13,7 +13,7 @@ export function createEnquiryHandler({ env = process.env, fetchImpl = fetch, rpc
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY || !env.ENQUIRY_RATE_SALT || !env.TURNSTILE_SECRET_KEY || !env.TURNSTILE_HOSTNAMES || !env.SITE_URL) return reply(503, 'The enquiry service is temporarily unavailable. Please try again later.');
     const allowed = (env.ENQUIRY_ALLOWED_ORIGINS || env.SITE_URL).split(',').map(s => s.trim());
     if (!req.headers.origin || !allowed.includes(req.headers.origin)) return reply(403, 'Open the contact form on the SkillNxT website.');
-    if (!(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) return reply(415, 'Send JSON enquiry details.');
+    if (String(req.headers['content-type'] || '').split(';', 1)[0].trim().toLowerCase() !== 'application/json') return reply(415, 'Send JSON enquiry details.');
     try {
       let body;
       try { body = req.body; } catch (error) {

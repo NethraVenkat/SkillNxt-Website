@@ -27,6 +27,10 @@ test('production is disabled by default, fails closed without secrets, and rejec
 test('rejects wrong origin, missing origin, media type, malformed JSON and oversized requests',async()=>{
   for(const origin of ['https://other.invalid',''])assert.equal((await request({headers:{origin}})).code,403);
   assert.equal((await request({headers:{'content-type':'text/plain'}})).code,415);
+  const invalidMedia=await request({headers:{'content-type':'application/json-bogus'}});
+  assert.equal(invalidMedia.code,415);
+  assert.deepEqual(invalidMedia.calls,[]);
+  assert.equal((await request({headers:{'content-type':'application/json; charset=utf-8'}})).code,201);
   assert.equal((await request({payload:'{'})).code,400);
   assert.equal((await request({payload:JSON.stringify({message:'x'.repeat(13000)})})).code,413);
 });
