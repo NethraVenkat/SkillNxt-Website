@@ -1,0 +1,39 @@
+﻿# Notification delivery diagnostics and uncertainty correction — local review
+
+No hosted requests, configuration changes, secret rotation, record changes, migrations, commits or deployments were executed. The pending target 9d8d07b2-169a-47ce-a9c4-66329edaf88c has an unresolved historical delivery outcome. Do not retry it merely because new code is available. Its original first_attempt_at was 2026-12-20 16:01:42.727162 UTC; the 22-hour cutoff is 2026-12-21 14:01:42.727162 UTC. Do not reset that window, attempts or timestamps.
+
+## What changes
+- Migration 004 replaces finish_enquiry_notification(uuid,uuid,text) while retaining void return/signature, owner, ACL, SECURITY DEFINER and empty search path. Exactly one live-lease row must transition, and its stored result is checked transactionally. Zero-row/wrong-lease/expired-lease completion raises a fixed error rather than returning success.
+- New service-role-only begin_enquiry_notification_delivery(uuid,uuid) checkpoints ONE matching pending live lease into manual_review and returns true. No payload is returned. Public/anon/authenticated execute revoked. All existing table privileges remain unchanged.
+- The sender requires this checkpoint to succeed before the Resend request. If migration 004 is missing, the new sender cannot send externally.
+- Unknown acceptance (timeout/network/408/5xx/non-JSON success/missing ID), process crash after checkpoint, or completion failure leaves manual_review. Claim RPCs exclude it even after lease expiry. No failure requeue is invoked after provider acceptance.
+- Confirmed 4xx rejection except 408 can complete back to pending with the existing 15-minute deadline. It remains an approved-operation requirement to retry, not automatic operator behavior. Simulation makes no checkpoint/provider request and reports an explicit simulated-provider diagnostic.
+- The begin checkpoint uses manual_review as an in-flight safety hold. A normal successful attempt transitions it to sent in the completion transaction. Ambiguity leaves it there for human investigation; a lingering lease is not an automatic resend permission.
+
+## Diagnostics
+Worker response retains processed/claimed/sent and adds diagnostics only on failure. Fixed fields: code, numeric httpStatus (0 means no usable HTTP response), allowlisted providerCode, validated UUID providerId or null, providerAccepted, completionVerified, deliveryUncertain. No raw messages/errors/headers/keys/contact details/payloads are logged or returned. Non-JSON provider errors still retain HTTP status. Provider error names outside the static allowlist become provider_error. A known provider acceptance is distinguished from a verified database completion; neither asserts mailbox delivery.
+
+The sender validates RESEND_API_KEY format before claiming or contacting anything: expected re_ prefix, at least 16 following letters/digits/underscore/hyphen, no whitespace/quotes. A correctly shaped key may still be wrong, deleted, belong to another account or lack domain permission. No credential retrieval was performed. The earlier temporary-key provider smoke test did not verify the Vercel-configured key. Inspect branch scope and retained-key provenance without revealing or rotating values. If a future diagnostic reports 401/403, stop and review that credential/domain metadata before another send approval.
+
+Provider idempotency key remains skillnxt-enquiry/UUID. Same stored message and key are used for known-rejection retries. Provider deduplication is not permanent or a replacement for the durable manual_review hold. No ambiguous job is automatically returned to the queue. Human reconciliation requires separate approval; never clear/rewrite states simply to obtain another attempt.
+
+## Reliable operator evidence
+Node emits one versioned sanitized JSON final record with mode, GET/POST counts, HTTP status, outcome, database-verification requirement and whitelisted worker counts/diagnostics, including FAIL responses. stdout contains that JSON only; fixed login/STOP notices use stderr. Raw stderr is never printed by the launcher.
+PowerShell explicitly redirects child stdout/stderr and consumes both asynchronously. It validates the captured JSON in an offline Node validator, compares mode/result/exit status, then saves validated evidence to ignored skillnxt-final-audit/operator-result-<random>.json and displays it. Contradictory PASS, missing/malformed/multiple JSON documents, unapproved fields or invalid diagnostics fail closed. It never repairs missing evidence by repeating HTTP. Child credential input remains masked and transferred through private stdin only. Normal Vercel email authentication, manual trusted approval, endpoint pinning, two-call maximum, zero API redirects/retries and cleanup remain.
+
+## Proposed files
+server/notifications.js; server/notification-diagnostics.js; api/enquiry-notifications.js; scripts/notification-operator.mjs; scripts/notification-operator.ps1; migration 202612200004_verified_notification_completion.sql; new server/notification-delivery.test.js; updates to existing production-enquiries, enquiry-integration, targeted and operator tests; this document. No dependency upgrade or frontend change. Migrations 001–003 remain unchanged.
+
+## Shortest safe release plan — approvals required
+1. Review code, tests and migration SQL. Confirm the prior ambiguous target's provider outcome and key provenance using dashboards; do not make another request for diagnosis yet.
+2. Approve disabling targeted test mode while retaining global email=false and dispatcher/cron disabled. This procedure does not change them itself. Review and retire old test-enabled deployments separately: old snapshots retain their configuration. Rolling back to old unsafe sender code on an enabled deployment is not a safe retry strategy.
+3. Separately approve migration 004 in staging; capture all original row fingerprints and completion OID/owner/ACL/settings before execution. The migration defines functions only; it does not process/change notification rows. Verify unchanged fingerprints, strict completion definition and new begin RPC grants. Do not call either mutating RPC as a read-only verification.
+4. Separately approve commit/push/Preview release with test mode disabled. Review exact commit/project/alias/protection and build logs. Verify disabled bearer probe only with explicit request approval.
+5. Before reactivation resolve eligibility, prior possible delivery and exact target selection. Do not reuse an expired window by resetting it. Any new target/record or state reconciliation needs separate approval.
+6. With explicit scoped activation and one-send approval, invoke one diagnostic retry. Read captured evidence file, then SQL and Resend/mailbox evidence. 401/403/429, parsing/transport error, deliveryUncertain or unverified completion means STOP. No automatic retry or duplicate test.
+7. Only after actual sent/provider ID/SQL evidence and delivery confirmation can a separately approved no-resend check run. Preserve the four originals throughout.
+
+Hosted Origin rejection remains NOT TESTED. Hosted lifecycle success remains unverified. No real provider behavior or actual masked interactive operator send is established by local fixtures.
+
+## Final local verification
+132/132 complete regression tests passed, zero failed/skipped, including embedded PostgreSQL, real loopback Chromium confirmation tests, actual PowerShell fake-child capture tests and provider fault fixtures. Production build passed under Node24/Vite6.4.6 (153 modules, 18 route HTML documents plus 404). Existing React Router use-client warnings only. JS/PowerShell syntax, whitespace/diff and credential-pattern scans passed. Thirteen correction files are local and uncommitted; the previously untracked defective generator remains untouched and outside this correction. No hosted configuration, record, credential, send or migration changes were made.

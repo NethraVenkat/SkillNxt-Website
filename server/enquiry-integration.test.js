@@ -10,6 +10,7 @@ test('integrated enquiry storage and authenticated retry execution (isolated Pos
  const db=await PGlite.create();t.after(()=>db.close());
  await db.exec('create role anon; create role authenticated; create role service_role;');
  await db.exec(readFileSync(new URL('../supabase/migrations/202612200001_enquiries.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/migrations/202612200004_verified_notification_completion.sql',import.meta.url),'utf8'));
  const rows=async(sql,args=[])=> (await db.query(sql,args)).rows;
  const scalar=async(sql,args=[])=>Object.values((await rows(sql,args))[0])[0];
  let storageOutage=false,deliveryFails=true;const deliveries=[];
@@ -19,15 +20,16 @@ test('integrated enquiry storage and authenticated retry execution (isolated Pos
    case 'consume_enquiry_rate':return scalar('select public.consume_enquiry_rate($1)',[args.p_key]);
    case 'store_enquiry':return scalar('select public.store_enquiry($1::jsonb)',[JSON.stringify(args.p_details)]);
    case 'claim_enquiry_notifications':return rows('select * from public.claim_enquiry_notifications($1)',[args.p_id]);
+   case 'begin_enquiry_notification_delivery':return scalar('select public.begin_enquiry_notification_delivery($1,$2)',[args.p_id,args.p_lease]);
    case 'finish_enquiry_notification':return scalar('select public.finish_enquiry_notification($1,$2,$3)',[args.p_id,args.p_lease,args.p_provider_id]);
    default:throw Error('unexpected RPC');
   }
  };
- const env={ENQUIRIES_ENABLED:'true',ENQUIRY_EMAIL_ENABLED:'true',SITE_URL:'https://qa.invalid',SUPABASE_URL:'https://isolated.invalid',SUPABASE_SERVICE_ROLE_KEY:'isolated-only',TURNSTILE_SECRET_KEY:'isolated-only',TURNSTILE_HOSTNAMES:'qa.invalid',ENQUIRY_RATE_SALT:'isolated-only',RESEND_API_KEY:'isolated-only',ENQUIRY_EMAIL_FROM:'qa@example.org',ENQUIRY_EMAIL_TO:'team@example.org',CRON_SECRET:'isolated-only'};
+ const env={ENQUIRIES_ENABLED:'true',ENQUIRY_EMAIL_ENABLED:'true',SITE_URL:'https://qa.invalid',SUPABASE_URL:'https://isolated.invalid',SUPABASE_SERVICE_ROLE_KEY:'isolated-only',TURNSTILE_SECRET_KEY:'isolated-only',TURNSTILE_HOSTNAMES:'qa.invalid',ENQUIRY_RATE_SALT:'isolated-only',RESEND_API_KEY:'re_'+'x'.repeat(32),ENQUIRY_EMAIL_FROM:'qa@example.org',ENQUIRY_EMAIL_TO:'team@example.org',CRON_SECRET:'isolated-only'};
  const fetchImpl=async(url,options)=>{
   if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify')return {ok:true,json:async()=>({success:true,action:'enquiry',hostname:'qa.invalid'})};
   assert.equal(url,'https://api.resend.com/emails');deliveries.push(options);
-  return {ok:!deliveryFails,json:async()=>deliveryFails?{message:'simulated provider rejection'}:{id:'simulated-message-'+deliveries.length}};
+  return {status:deliveryFails?429:200,ok:!deliveryFails,json:async()=>deliveryFails?{message:'simulated provider rejection'}:{id:'b428cb11-14cd-433a-893d-b785d02461ca'}};
  };
  const submit=createEnquiryHandler({env,rpc,fetchImpl}),worker=createNotificationHandler({env,rpc,fetchImpl});
  const invoke=async(handler,request)=>{

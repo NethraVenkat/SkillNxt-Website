@@ -1,7 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {executeOperation,operatorMain,ENDPOINT,ORIGIN} from '../scripts/notification-operator.mjs';
+import {executeOperation,operatorMain,validateOperatorResult,ENDPOINT,ORIGIN} from '../scripts/notification-operator.mjs';
 const credential='a'.repeat(64); // Disposable local fixture, not a credential.
 const target={approvedUuid:'ddc203da-a34b-4298-852d-59fbf1441bc8',approvedDeploymentId:'local-test-deployment'};
 function response(status,body,headers={}){return {disposed:false,status:()=>status,json:async()=>body,headers:()=>headers,async dispose(){this.disposed=true}};}
@@ -20,8 +20,8 @@ test('operator blocks lifecycle until approved UUID and deployment are configure
 test('operator rejects unknown mode and absent/invalid rotated credential before requests',async()=>{
  for(const mode of ['retry','simulate','duplicate','bearer-probe','unknown'])for(const secret of [undefined,'invalid']){const request=transport([]);await assert.rejects(executeOperation({request,mode,target,secret,confirmed:true}));assert.equal(request.calls.length,0);}
 });
-for(const [mode,expectedBody] of [['simulate',{state:'processed',claimed:1,sent:0}],['retry',{state:'processed',claimed:1,sent:1}],['duplicate',{state:'processed',claimed:0,sent:0}]])test('operator '+mode+' makes exactly one targeted POST after authenticated probe',async()=>{
- const reply=response(200,expectedBody),request=transport([probe(),reply]);const result=await executeOperation({request,mode,target,secret:credential,confirmed:true});assert.equal(result.result,'PASS');assert.equal(request.calls.length,2);assert.equal(request.calls[0].options.headers,undefined);const call=request.calls[1];assert.equal(call.url,ENDPOINT);assert.equal(call.options.headers.Authorization,'Bearer '+credential);assert.deepEqual(call.options.data,{mode:'targeted-test',id:target.approvedUuid,simulateFailure:mode==='simulate'});assert.equal(call.options.maxRedirects,0);assert.equal(call.options.maxRetries,0);assert.equal(reply.disposed,true);assert.ok(!JSON.stringify(result).includes(credential));
+for(let [mode,expectedBody] of [['simulate',{state:'processed',claimed:1,sent:0}],['retry',{state:'processed',claimed:1,sent:1}],['duplicate',{state:'processed',claimed:0,sent:0}]])test('operator '+mode+' makes exactly one targeted POST after authenticated probe',async()=>{
+ if(mode==='simulate')expectedBody={...expectedBody,diagnostics:[{code:'simulated_provider_failure',httpStatus:0,providerCode:'provider_error',providerId:null,providerAccepted:false,completionVerified:true,deliveryUncertain:false}]}; const reply=response(200,expectedBody),request=transport([probe(),reply]);const result=await executeOperation({request,mode,target,secret:credential,confirmed:true});assert.equal(result.result,'PASS');assert.equal(request.calls.length,2);assert.equal(request.calls[0].options.headers,undefined);const call=request.calls[1];assert.equal(call.url,ENDPOINT);assert.equal(call.options.headers.Authorization,'Bearer '+credential);assert.deepEqual(call.options.data,{mode:'targeted-test',id:target.approvedUuid,simulateFailure:mode==='simulate'});assert.equal(call.options.maxRedirects,0);assert.equal(call.options.maxRetries,0);assert.equal(reply.disposed,true);assert.ok(!JSON.stringify(result).includes(credential));
 });
 test('operator bearer probe requires disabled test mode response',async()=>{
  const request=transport([probe(),response(403,{message:'Notification test mode unavailable.'})]);assert.equal((await executeOperation({request,mode:'bearer-probe',secret:credential,confirmed:true})).http,403);assert.equal(request.calls[1].options.data.id,'not-a-uuid');
@@ -45,4 +45,27 @@ test('CLI rejects debugging before browser setup without printing supplied secre
  try {execFileSync(process.execPath,['scripts/notification-operator.mjs','probe'],{input:JSON.stringify({secret:credential}),encoding:'utf8',env:{...process.env,DEBUG:'local-simulation'},stdio:['pipe','pipe','pipe']});assert.fail('CLI should stop');}
  catch(error){assert.equal(error.status,1);output=(error.stdout||'')+(error.stderr||'');}
  assert.ok(output.includes('STOP:'));assert.ok(!output.includes(credential));
+});
+test('operator retains sanitized failure evidence for the observed 200/requeued response',async()=>{
+ const diagnostic={code:'provider_http_error',httpStatus:401,providerCode:'invalid_api_key',providerId:null,providerAccepted:false,completionVerified:true,deliveryUncertain:false};
+ const request=transport([probe(),response(200,{state:'processed',claimed:1,sent:0,diagnostics:[diagnostic]})]);
+ await assert.rejects(executeOperation({request,mode:'retry',target,secret:credential,confirmed:true}),error=>{
+  const result=validateOperatorResult(error.operatorResult);assert.equal(result.result,'FAIL');assert.equal(result.http,200);assert.equal(result.postRequests,1);assert.deepEqual(result.workerResponse.diagnostics,[diagnostic]);return true;
+ });assert.equal(request.calls.length,2);
+});
+test('operator discards provider payloads and rejects untrusted diagnostic content',async()=>{
+ const bad={code:'provider_http_error',httpStatus:401,providerCode:'provider_error',providerId:null,providerAccepted:false,completionVerified:true,deliveryUncertain:false,rawBody:credential};
+ const request=transport([probe(),response(200,{state:'processed',claimed:1,sent:0,diagnostics:[bad],message:credential})]);
+ await assert.rejects(executeOperation({request,mode:'retry',target,secret:credential,confirmed:true}),error=>!JSON.stringify(error.operatorResult).includes(credential)&&error.operatorResult.workerResponse===null);
+});
+test('captured result CLI validates one JSON, rejects malformed/missing/contradictory evidence',()=>{
+ const evidence={version:1,mode:'retry',http:200,result:'PASS',databaseVerificationRequired:true,getRequests:1,postRequests:1,workerResponse:{state:'processed',claimed:1,sent:1,diagnostics:[]}};
+ const environment={...process.env};for(const key of ['DEBUG','PWDEBUG','NODE_OPTIONS','NODE_DEBUG','PLAYWRIGHT_TRACE'])delete environment[key];
+ const run=input=>execFileSync(process.execPath,['scripts/notification-operator.mjs','validate-result'],{input,encoding:'utf8',env:environment,stdio:['pipe','pipe','pipe']});
+ assert.deepEqual(JSON.parse(run(JSON.stringify(evidence))),evidence);
+ for(const input of ['',JSON.stringify(evidence)+'\n'+JSON.stringify(evidence),JSON.stringify({...evidence,databaseVerificationRequired:false}),JSON.stringify({...evidence,workerResponse:{state:'processed',claimed:1,sent:0,diagnostics:[]}}),JSON.stringify({...evidence,extra:credential})]){
+  assert.throws(()=>run(input),error=>{assert.equal(error.status,1);const output=error.stdout+error.stderr;assert.ok(!output.includes(credential));assert.equal(JSON.parse(error.stdout).result,'FAIL');return true;});
+ }
+ const failure={...evidence,result:'FAIL',workerResponse:{state:'processed',claimed:1,sent:0,diagnostics:[]}};
+ assert.throws(()=>run(JSON.stringify(failure)),error=>{assert.equal(error.status,1);assert.deepEqual(JSON.parse(error.stdout),failure);return true;});
 });

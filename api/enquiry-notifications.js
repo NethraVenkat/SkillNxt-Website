@@ -34,16 +34,15 @@ export function createNotificationHandler({ env = process.env, rpc, fetchImpl = 
       }
       const database = rpc || supabaseRpc(env, fetchImpl);
       const scopedRpc = async (name, args) => {
-        if (!['claim_enquiry_notifications','finish_enquiry_notification'].includes(name) || args.p_id !== id) throw Error('invalid_test_scope');
+        if (!['claim_enquiry_notifications','begin_enquiry_notification_delivery','finish_enquiry_notification'].includes(name) || args.p_id !== id) throw Error('invalid_test_scope');
         const result = await database(name, args);
         if (name === 'claim_enquiry_notifications' && (!Array.isArray(result) || result.length > 1 ||
             result.some(job => job.id !== id || job.details?.id !== id || job.details?.email !== 'info@skillnxt.in'))) throw Error('invalid_test_claim');
         return result;
       };
       // Only this authenticated worker path gets a private copy of the sending flag.
-      // Failure injection throws before invoking any external email transport.
-      const transport = body.simulateFailure === true ? async () => { throw Error('controlled_provider_failure'); } : fetchImpl;
-      return res.status(200).json(await deliverNotifications({ env: {...env, ENQUIRY_EMAIL_ENABLED:'true'}, rpc: scopedRpc, fetchImpl: transport, id }));
+      // Simulation exits before invoking any external email transport.
+      return res.status(200).json(await deliverNotifications({ env: {...env, ENQUIRY_EMAIL_ENABLED:'true'}, rpc: scopedRpc, fetchImpl, id, simulateFailure: body.simulateFailure === true }));
     }
     return res.status(200).json(await deliverNotifications({ env, rpc: rpc || supabaseRpc(env, fetchImpl), fetchImpl }));
   }

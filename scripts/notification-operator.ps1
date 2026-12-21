@@ -9,6 +9,7 @@
     $operatorPointer = [IntPtr]::Zero
     $operatorPacket = $null
     $operatorProcess = $null
+    $operatorValidator = $null
     try {
         if ($env:DEBUG -or $env:PWDEBUG -or $env:NODE_OPTIONS -or $env:NODE_DEBUG) {
             throw 'Debug environment is not permitted.'
@@ -34,10 +35,14 @@
         $operatorStart.Arguments = '"' + $operatorScript + '" ' + $Mode
         $operatorStart.UseShellExecute = $false
         $operatorStart.RedirectStandardInput = $true
-        # Output is limited by the Node client to sanitized status messages.
+        $operatorStart.RedirectStandardOutput = $true
+        $operatorStart.RedirectStandardError = $true
         $operatorProcess = [Diagnostics.Process]::new()
         $operatorProcess.StartInfo = $operatorStart
         if (-not $operatorProcess.Start()) { throw 'Client did not start.' }
+        $operatorOutputTask = $operatorProcess.StandardOutput.ReadToEndAsync()
+        $operatorErrorTask = $operatorProcess.StandardError.ReadToEndAsync()
+        Write-Host 'Complete normal Vercel email sign-in, then click Approve request in the browser.'
         $operatorProcess.StandardInput.WriteLine($operatorPacket)
         $operatorProcess.StandardInput.Close()
         $operatorPacket = $null
@@ -47,8 +52,39 @@
             $operatorPointer = [IntPtr]::Zero
         }
         if ($operatorSecure) { $operatorSecure.Dispose(); $operatorSecure = $null }
-        $operatorProcess.WaitForExit()
-        if ($operatorProcess.ExitCode -ne 0) { Write-Host 'Client stopped. Do not retry automatically.' }
+        if (-not $operatorProcess.WaitForExit(600000)) { throw 'Operator timed out; no retry permitted.' }
+        $operatorOutput = $operatorOutputTask.GetAwaiter().GetResult()
+        # Never print raw child stderr or unvalidated stdout.
+        $null = $operatorErrorTask.GetAwaiter().GetResult()
+        $operatorExitCode = $operatorProcess.ExitCode
+        $operatorValidationStart = [Diagnostics.ProcessStartInfo]::new()
+        $operatorValidationStart.FileName = $operatorNode
+        $operatorValidationStart.Arguments = '"' + $operatorScript + '" validate-result'
+        $operatorValidationStart.UseShellExecute = $false
+        $operatorValidationStart.RedirectStandardInput = $true
+        $operatorValidationStart.RedirectStandardOutput = $true
+        $operatorValidationStart.RedirectStandardError = $true
+        $operatorValidator = [Diagnostics.Process]::new()
+        $operatorValidator.StartInfo = $operatorValidationStart
+        if (-not $operatorValidator.Start()) { throw 'Result validator unavailable.' }
+        $operatorValidatedTask = $operatorValidator.StandardOutput.ReadToEndAsync()
+        $operatorValidatorErrorTask = $operatorValidator.StandardError.ReadToEndAsync()
+        $operatorValidator.StandardInput.WriteLine($operatorOutput)
+        $operatorValidator.StandardInput.Close()
+        $operatorOutput = $null
+        if (-not $operatorValidator.WaitForExit(15000)) { throw 'Result validation timed out.' }
+        $operatorValidated = $operatorValidatedTask.GetAwaiter().GetResult()
+        $null = $operatorValidatorErrorTask.GetAwaiter().GetResult()
+        $operatorResult = $operatorValidated | ConvertFrom-Json -ErrorAction Stop
+        if ($operatorResult.mode -ne $Mode -or $operatorResult.result -notin @('PASS','FAIL')) { throw 'Invalid operation result.' }
+        if ($operatorResult.result -eq 'PASS' -and ($operatorExitCode -ne 0 -or $operatorValidator.ExitCode -ne 0)) { throw 'Contradictory operation result.' }
+        $operatorEvidenceDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'skillnxt-final-audit'
+        [IO.Directory]::CreateDirectory($operatorEvidenceDir) | Out-Null
+        $operatorEvidenceFile = Join-Path $operatorEvidenceDir ('operator-result-' + [Guid]::NewGuid().ToString() + '.json')
+        [IO.File]::WriteAllText($operatorEvidenceFile, $operatorValidated, [Text.Encoding]::UTF8)
+        Write-Host $operatorValidated
+        Write-Host ('Sanitized result saved: ' + $operatorEvidenceFile)
+        if ($operatorResult.result -ne 'PASS' -or $operatorExitCode -ne 0) { Write-Host 'Client stopped. Do not retry automatically.' }
     }
     catch { Write-Host 'STOP: Operator setup failed. Raw errors suppressed; inspect state before retrying.' }
     finally {
@@ -57,6 +93,10 @@
         if ($operatorProcess) {
             try { if (-not $operatorProcess.HasExited) { $operatorProcess.Kill() } } catch {}
             $operatorProcess.Dispose()
+        }
+        if ($operatorValidator) {
+            try { if (-not $operatorValidator.HasExited) { $operatorValidator.Kill() } } catch {}
+            $operatorValidator.Dispose()
         }
         $operatorSecure = $null
         $operatorPlain = $null

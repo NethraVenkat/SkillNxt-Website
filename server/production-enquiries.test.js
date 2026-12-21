@@ -104,16 +104,16 @@ test('duplicate is acknowledged, conflicting ID is rejected, storage failures ne
   assert.equal((await request({rpcError:true})).code,503);
 });
 test('stored enquiry remains successful if notification claim fails',async()=>{
-  const r=await request({configuration:{ENQUIRY_EMAIL_ENABLED:'true',RESEND_API_KEY:'test-only',ENQUIRY_EMAIL_FROM:'test@example.org',ENQUIRY_EMAIL_TO:'team@example.org'}});assert.equal(r.code,201);
+  const r=await request({configuration:{ENQUIRY_EMAIL_ENABLED:'true',RESEND_API_KEY:'re_'+'x'.repeat(32),ENQUIRY_EMAIL_FROM:'test@example.org',ENQUIRY_EMAIL_TO:'team@example.org'}});assert.equal(r.code,201);
 });
 test('email is disabled without explicit switch, and failures remain in the outbox',async()=>{
   let calls=0;await deliverNotifications({env:{},rpc:()=>{calls++;},fetchImpl:()=>{calls++;}});assert.equal(calls,0);
   const jobs=[{id:randomUUID(),lease:randomUUID(),details:body('parent')}],updates=[];
-  const rpc=async(name,args)=>name==='claim_enquiry_notifications'?jobs:updates.push(args);
-  const configuration={ENQUIRY_EMAIL_ENABLED:'true',RESEND_API_KEY:'test-only',ENQUIRY_EMAIL_FROM:'test@example.org',ENQUIRY_EMAIL_TO:'team@example.org'};
-  await deliverNotifications({env:configuration,rpc,fetchImpl:async()=>{throw Error('timeout')}});assert.equal(updates[0].p_provider_id,null);
-  let sentPayload;await deliverNotifications({env:configuration,rpc,fetchImpl:async(_url,args)=>{sentPayload=args;return {ok:true,json:async()=>({id:'provider-test-id'})};}});
-  assert.equal(updates[1].p_provider_id,'provider-test-id');assert.equal(sentPayload.headers['Idempotency-Key'],'skillnxt-enquiry/'+jobs[0].id);assert.equal(JSON.parse(sentPayload.body).html,undefined);
+  const rpc=async(name,args)=>name==='claim_enquiry_notifications'?jobs:name==='begin_enquiry_notification_delivery'?true:updates.push(args);
+  const configuration={ENQUIRY_EMAIL_ENABLED:'true',RESEND_API_KEY:'re_'+'x'.repeat(32),ENQUIRY_EMAIL_FROM:'test@example.org',ENQUIRY_EMAIL_TO:'team@example.org'};
+  await deliverNotifications({env:configuration,rpc,fetchImpl:async()=>({ok:false,status:429,json:async()=>({name:'rate_limit_exceeded'})})});assert.equal(updates[0].p_provider_id,null);
+  let sentPayload;await deliverNotifications({env:configuration,rpc,fetchImpl:async(_url,args)=>{sentPayload=args;return {ok:true,status:200,json:async()=>({id:'b428cb11-14cd-433a-893d-b785d02461ca'})};}});
+  assert.equal(updates[1].p_provider_id,'b428cb11-14cd-433a-893d-b785d02461ca');assert.equal(sentPayload.headers['Idempotency-Key'],'skillnxt-enquiry/'+jobs[0].id);assert.equal(JSON.parse(sentPayload.body).html,undefined);
 });
 test('Supabase adapter sends private credentials only server-side, bounds timeout and rejects errors',async()=>{
   let sent;const rpc=supabaseRpc(env,async(url,args)=>{sent={url,args};return {ok:true,json:async()=>true}});assert.equal(await rpc('consume_enquiry_rate',{p_key:'test'}),true);assert.equal(sent.url.pathname,'/rest/v1/rpc/consume_enquiry_rate');assert.equal(sent.args.headers.apikey,'test-only');assert.ok(sent.args.signal);
