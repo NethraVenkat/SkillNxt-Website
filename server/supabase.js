@@ -6,6 +6,7 @@ export function supabaseRpc(env, fetchImpl = fetch) {
       body: JSON.stringify(args), signal: AbortSignal.timeout(8000)
     });
     if (!response.ok) throw new Error('storage_unavailable');
+    if (response.status === 204) return null;
     return response.json();
   };
 }

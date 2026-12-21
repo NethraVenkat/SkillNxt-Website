@@ -121,6 +121,7 @@ test('email is disabled without explicit switch, and failures remain in the outb
 });
 test('Supabase adapter sends private credentials only server-side, bounds timeout and rejects errors',async()=>{
   let sent;const rpc=supabaseRpc(env,async(url,args)=>{sent={url,args};return {ok:true,json:async()=>true}});assert.equal(await rpc('consume_enquiry_rate',{p_key:'test'}),true);assert.equal(sent.url.pathname,'/rest/v1/rpc/consume_enquiry_rate');assert.equal(sent.args.headers.apikey,'test-only');assert.ok(sent.args.signal);
+  const noContent=await supabaseRpc(env,async()=>new Response(null,{status:204}))('finish_enquiry_notification',{p_id:'test'});assert.equal(noContent,null);
   await assert.rejects(supabaseRpc(env,async()=>({ok:false}))('store_enquiry'),/storage_unavailable/);
 });
 test('notification retry endpoint requires exact server authorization',()=>{

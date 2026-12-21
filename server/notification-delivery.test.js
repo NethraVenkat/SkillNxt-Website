@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {deliverNotifications} from './notifications.js';
+import {supabaseRpc} from './supabase.js';
 import {safeDiagnostics,validResendKey} from './notification-diagnostics.js';
 const providerId='b428cb11-14cd-433a-893d-b785d02461ca';
 const configuration={ENQUIRY_EMAIL_ENABLED:'true',RESEND_API_KEY:'re_'+'x'.repeat(32),ENQUIRY_EMAIL_FROM:'notifications@notify.skillnxt.in',ENQUIRY_EMAIL_TO:'info@skillnxt.in'};
@@ -78,4 +79,21 @@ test('key format fails before RPC/network and only accepts unquoted, whitespace-
 
 test('simulation does not checkpoint or access transport; diagnostic is explicit',async()=>{
  let calls=0;const names=[];const id=randomUUID();const r=await deliverNotifications({env:configuration,id,simulateFailure:true,rpc:async(name)=>{names.push(name);return name==='claim_enquiry_notifications'?[{id,lease:randomUUID()}]:null},fetchImpl:async()=>{calls++}});assert.equal(calls,0);assert.deepEqual(names,['claim_enquiry_notifications','finish_enquiry_notification']);assert.equal(r.diagnostics[0].code,'simulated_provider_failure');assert.equal(r.diagnostics[0].completionVerified,true);
+});
+
+test('simulation reports verified completion when the Supabase finish RPC returns real HTTP 204',async()=>{
+ const id=randomUUID(),lease=randomUUID();let emailCalls=0;const rpcCalls=[];
+ const rpc=supabaseRpc({SUPABASE_URL:'https://db.invalid',SUPABASE_SERVICE_ROLE_KEY:'test-only'},async(url,options)=>{
+  const name=new URL(url).pathname.split('/').at(-1);rpcCalls.push({name,body:JSON.parse(options.body)});
+  if(name==='claim_enquiry_notifications')return Response.json([{id,details:{id},lease}],{status:200});
+  if(name==='finish_enquiry_notification')return new Response(null,{status:204});
+  throw Error('unexpected RPC');
+ });
+ const result=await deliverNotifications({env:configuration,rpc,id,simulateFailure:true,fetchImpl:async()=>{emailCalls++;throw Error('email transport must not be called');}});
+ assert.deepEqual(rpcCalls,[
+  {name:'claim_enquiry_notifications',body:{p_id:id}},
+  {name:'finish_enquiry_notification',body:{p_id:id,p_lease:lease,p_provider_id:null}}
+ ]);
+ assert.equal(emailCalls,0);
+ assert.deepEqual(result,{state:'processed',claimed:1,sent:0,diagnostics:[{code:'simulated_provider_failure',httpStatus:0,providerCode:'provider_error',providerId:null,providerAccepted:false,completionVerified:true,deliveryUncertain:false}]});
 });
